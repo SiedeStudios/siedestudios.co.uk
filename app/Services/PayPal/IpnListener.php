@@ -86,7 +86,8 @@ class IpnListener
                 ->withBody($payload, 'application/x-www-form-urlencoded')
                 ->withOptions([
                     'verify' => true,
-                    'curl' => [CURLOPT_SSLVERSION => CURL_SSLVERSION_TLSv1_2],
+                    // Minimum TLS version. Set through Guzzle's own option: it rejects a raw CURLOPT_SSLVERSION.
+                    'crypto_method' => STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT,
                 ])
                 ->connectTimeout(10)
                 ->timeout($this->timeout)
