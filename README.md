@@ -120,7 +120,7 @@ The production fund uses the PayPal account and sandbox switch from **Settings â
 
 How a donation is counted:
 
-1. The form records a `pending` donation with a random token and hands the donor to PayPal (`/fields-of-sorrow/donate/{token}`), with the token in `custom`.
+1. The form records a `pending` donation with a random token and hands the donor to PayPal (`/fields-of-sorrow/donate/{token}`), with the token in `custom`. It uses the same standard checkout as invoices rather than PayPal's Donate flow, which only Business accounts can use.
 2. PayPal posts its IPN to the same `/paypal/ipn` endpoint as invoices. Once verified, the processor checks the receiver, the status (`Completed`), the currency and that the transaction is new, then marks the donation `completed` with the amount PayPal reports.
 3. Refunds and reversals take the donation back out of the total; a cancelled reversal puts it back.
 

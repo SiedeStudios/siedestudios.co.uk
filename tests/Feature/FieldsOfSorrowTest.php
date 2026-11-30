@@ -102,8 +102,8 @@ class FieldsOfSorrowTest extends TestCase
         $this->get(route('fields-of-sorrow.checkout', $donation))->assertOk()
             ->assertInertia(fn ($page) => $page->component('FieldsOfSorrow/Checkout')
                 ->where('amount', 12.5)
-                ->where('checkout.action', 'https://www.paypal.com/donate')
-                ->where('checkout.fields.cmd', '_donations')
+                ->where('checkout.action', 'https://www.paypal.com/cgi-bin/webscr')
+                ->where('checkout.fields.cmd', '_xclick')
                 ->where('checkout.fields.business', 'Payments@SiedeStudios.co.uk')
                 ->where('checkout.fields.amount', '12.50')
                 ->where('checkout.fields.currency_code', 'GBP')
@@ -138,7 +138,7 @@ class FieldsOfSorrowTest extends TestCase
         $this->settings(['paypal_sandbox' => true]);
 
         $this->get(route('fields-of-sorrow.checkout', $this->pending()))
-            ->assertInertia(fn ($page) => $page->where('checkout.action', 'https://www.sandbox.paypal.com/donate')->where('checkout.sandbox', true));
+            ->assertInertia(fn ($page) => $page->where('checkout.action', 'https://www.sandbox.paypal.com/cgi-bin/webscr')->where('checkout.sandbox', true));
     }
 
     public function test_verified_payment_completes_the_donation_with_the_amount_paypal_reports(): void
@@ -146,7 +146,7 @@ class FieldsOfSorrowTest extends TestCase
         $this->verified();
         $donation = $this->pending(['display_name' => 'A. Hargreaves']);
 
-        // The donor raised the amount on PayPal's page; what was actually paid is what counts.
+        // What PayPal reports as paid is what counts, whatever amount the form asked for.
         $this->postIpn($this->ipn($donation, ['mc_gross' => '15.00']))->assertOk()->assertContent('');
 
         $donation->refresh();

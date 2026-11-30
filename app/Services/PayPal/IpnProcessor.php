@@ -216,7 +216,7 @@ class IpnProcessor
                 return $this->finish($log, 'VERIFIED', 'amount_mismatch', "Expected a donation in {$expected}, received {$gross} {$currency}.");
             }
 
-            // The donor can change the amount at PayPal, so what counts is what PayPal says was paid.
+            // Count what PayPal says was paid, not what the form asked for.
             $paid = [
                 'status' => DonationStatus::Completed,
                 'paypal_txn_id' => $txnId,

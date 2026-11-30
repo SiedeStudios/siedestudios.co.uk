@@ -95,8 +95,11 @@ class ProductionFund
     }
 
     /**
-     * The form the browser posts to PayPal. The token travels in "custom" and
-     * comes back in the IPN, which is what marks the donation as paid.
+     * The form the browser posts to PayPal: the same standard checkout the
+     * invoices use, so it works with any account that can take a payment.
+     * (PayPal's own Donate flow is only open to Business accounts.) The token
+     * travels in "custom" and comes back in the IPN, which is what marks the
+     * donation as paid.
      *
      * @return array{action: string, sandbox: bool, fields: array<string, string>}
      */
@@ -105,21 +108,20 @@ class ProductionFund
         $sandbox = $this->settings->bool('paypal_sandbox');
 
         return [
-            'action' => $sandbox ? 'https://www.sandbox.paypal.com/donate' : 'https://www.paypal.com/donate',
+            'action' => $sandbox ? 'https://www.sandbox.paypal.com/cgi-bin/webscr' : 'https://www.paypal.com/cgi-bin/webscr',
             'sandbox' => $sandbox,
             'fields' => [
-                'cmd' => '_donations',
+                'cmd' => '_xclick',
                 'business' => (string) $this->settings->get('paypal_email'),
                 'item_name' => self::ITEM_NAME,
                 'item_number' => self::ITEM_NUMBER,
                 'amount' => number_format((float) $donation->amount, 2, '.', ''),
                 'currency_code' => $donation->currency,
-                'no_recurring' => '1',
                 'no_shipping' => '1',
                 'no_note' => '1',
-                'custom' => $donation->token,
                 'charset' => 'utf-8',
                 'rm' => '1',
+                'custom' => $donation->token,
                 'notify_url' => route('paypal.ipn'),
                 'return' => route('fields-of-sorrow.thanks', $donation),
                 'cancel_return' => route('fields-of-sorrow').'#fund',
