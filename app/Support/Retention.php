@@ -17,6 +17,9 @@ class Retention
     /** Testimonial invites that were never filled in. */
     public const UNUSED_INVITE_MONTHS = 12;
 
+    /** Donations that were started but never paid at PayPal. */
+    public const UNPAID_DONATION_DAYS = 14;
+
     /** Invoices and payment records (HMRC: 6 years after the end of the financial year). */
     public const FINANCIAL_YEARS = 7;
 

@@ -19,6 +19,7 @@ class LegalController extends Controller
             'enquiry_ip_days' => Retention::ENQUIRY_IP_DAYS,
             'unused_invite_months' => Retention::UNUSED_INVITE_MONTHS,
             'financial_years' => Retention::FINANCIAL_YEARS,
+            'unpaid_donation_days' => Retention::UNPAID_DONATION_DAYS,
             'log_days' => Retention::LOG_DAYS,
         ]]);
     }

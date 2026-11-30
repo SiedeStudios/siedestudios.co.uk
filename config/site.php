@@ -68,7 +68,7 @@ return [
 
         'payments' => [
             'label' => 'Payments',
-            'description' => 'PayPal Standard checkout with IPN verification for invoices.',
+            'description' => 'PayPal Standard checkout with IPN verification, for invoices and the Fields of Sorrow production fund.',
             'fields' => [
                 'paypal_email' => ['type' => 'email', 'label' => 'PayPal business email', 'default' => null, 'rules' => ['nullable', 'email', 'max:120'], 'help' => 'Payments are only accepted when the IPN receiver matches this address.'],
                 'paypal_sandbox' => ['type' => 'toggle', 'label' => 'Sandbox mode', 'default' => '0', 'rules' => ['boolean'], 'help' => 'Use PayPal sandbox for checkout and IPN verification.'],
@@ -77,6 +77,19 @@ return [
                 'business_name' => ['type' => 'text', 'label' => 'Business name on invoices', 'default' => 'SiedeStudios', 'rules' => ['nullable', 'string', 'max:120']],
                 'business_address' => ['type' => 'textarea', 'label' => 'Business address', 'default' => null, 'rules' => ['nullable', 'string', 'max:300'], 'public' => true, 'help' => 'Also shown on the privacy policy and terms — UK law requires a geographic address.'],
                 'invoice_footer' => ['type' => 'textarea', 'label' => 'Invoice footer note', 'default' => 'Thank you for your business.', 'rules' => ['nullable', 'string', 'max:300']],
+            ],
+        ],
+
+        'fields_of_sorrow' => [
+            'label' => 'Fields of Sorrow',
+            'description' => 'The game page at /fields-of-sorrow and its production fund. Donations are taken through the PayPal account under Payments, in the default currency.',
+            'fields' => [
+                'fos_fund_open' => ['type' => 'toggle', 'label' => 'Production fund open', 'default' => '1', 'rules' => ['boolean'], 'help' => 'Turn off to pause donations. The fund also stays closed until a PayPal business email is set under Payments.'],
+                'fos_presets' => ['type' => 'text', 'label' => 'Preset amounts', 'default' => '5, 10, 25, 50', 'rules' => ['required', 'string', 'max:60', 'regex:/^\s*\d{1,5}(\s*,\s*\d{1,5}){0,5}\s*$/'], 'help' => 'Whole amounts, comma separated. Up to six.'],
+                'fos_min' => ['type' => 'text', 'label' => 'Smallest donation', 'default' => '1', 'rules' => ['required', 'integer', 'min:1', 'max:99999']],
+                'fos_max' => ['type' => 'text', 'label' => 'Largest donation', 'default' => '2500', 'rules' => ['required', 'integer', 'gte:fos_min', 'max:99999']],
+                'fos_goal' => ['type' => 'text', 'label' => 'Funding target', 'default' => null, 'rules' => ['nullable', 'integer', 'min:1', 'max:99999999'], 'help' => 'Shows progress towards this amount. Leave empty to show only the amount raised.'],
+                'fos_show_supporters' => ['type' => 'toggle', 'label' => 'Show the supporters list', 'default' => '1', 'rules' => ['boolean'], 'help' => 'Lists the names of supporters who asked to be shown.'],
             ],
         ],
 
@@ -103,7 +116,7 @@ return [
                 'privacy_email' => ['type' => 'email', 'label' => 'Privacy contact email', 'default' => null, 'rules' => ['nullable', 'email', 'max:120'], 'public' => true, 'help' => 'Where people send data requests. Defaults to your contact email.'],
                 'hosting_provider' => ['type' => 'text', 'label' => 'Hosting provider', 'default' => 'Hetzner Online GmbH (Germany)', 'rules' => ['nullable', 'string', 'max:120'], 'public' => true],
                 'legal_jurisdiction' => ['type' => 'select', 'label' => 'Governing law', 'default' => 'England and Wales', 'options' => 'jurisdictions', 'rules' => ['required', 'string', 'max:40'], 'public' => true],
-                'legal_updated' => ['type' => 'text', 'label' => 'Policies last updated', 'default' => '16 November 2026', 'rules' => ['nullable', 'string', 'max:40'], 'public' => true, 'help' => 'Change this whenever you edit how you handle data.'],
+                'legal_updated' => ['type' => 'text', 'label' => 'Policies last updated', 'default' => '30 November 2026', 'rules' => ['nullable', 'string', 'max:40'], 'public' => true, 'help' => 'Change this whenever you edit how you handle data.'],
             ],
         ],
 
@@ -113,7 +126,7 @@ return [
             'fields' => [
                 'discord_webhook_url' => ['type' => 'url', 'label' => 'Discord webhook URL', 'default' => null, 'rules' => ['nullable', 'url', 'starts_with:https://discord.com/api/webhooks/,https://discordapp.com/api/webhooks/', 'max:300']],
                 'notify_messages' => ['type' => 'toggle', 'label' => 'New contact messages', 'default' => '1', 'rules' => ['boolean']],
-                'notify_payments' => ['type' => 'toggle', 'label' => 'Invoice payments', 'default' => '1', 'rules' => ['boolean']],
+                'notify_payments' => ['type' => 'toggle', 'label' => 'Invoice payments and donations', 'default' => '1', 'rules' => ['boolean']],
                 'notify_testimonials' => ['type' => 'toggle', 'label' => 'Testimonial submissions', 'default' => '1', 'rules' => ['boolean']],
                 'notify_monitors' => ['type' => 'toggle', 'label' => 'Status page: sites going down or recovering', 'default' => '1', 'rules' => ['boolean']],
                 'notify_portal' => ['type' => 'toggle', 'label' => 'Client portal: uploads and sign-ups', 'default' => '1', 'rules' => ['boolean']],

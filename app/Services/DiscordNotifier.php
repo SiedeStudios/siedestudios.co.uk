@@ -6,6 +6,7 @@ use App\Models\Client;
 use App\Models\ClientFile;
 use App\Models\ClientProject;
 use App\Models\ClientUpdate;
+use App\Models\Donation;
 use App\Models\Invoice;
 use App\Models\Message;
 use App\Models\Monitor;
@@ -47,6 +48,13 @@ class DiscordNotifier
             ['name' => 'Payer', 'value' => $invoice->payer_email ?: '—', 'inline' => true],
             ['name' => 'PayPal txn', 'value' => $invoice->paypal_txn_id ?: '—', 'inline' => true],
         ], route('admin.invoices.show', $invoice));
+    }
+
+    public function donationReceived(Donation $donation): void
+    {
+        $this->send('Donation to the Fields of Sorrow fund', Number::currency((float) $donation->paid_amount, $donation->currency).' from '.($donation->display_name ?: 'an unnamed supporter'), [
+            ['name' => 'PayPal txn', 'value' => $donation->paypal_txn_id ?: '—', 'inline' => true],
+        ], route('admin.donations.index'));
     }
 
     public function testimonialSubmitted(Testimonial $testimonial): void

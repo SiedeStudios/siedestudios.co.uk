@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { Save, Loader2, Settings2, Palette, Contact, CreditCard, Bell, ShieldCheck, Search, ShoppingBag, KeyRound, ArrowRight, Scale } from 'lucide-vue-next';
+import { Save, Loader2, Settings2, Palette, Contact, CreditCard, Bell, ShieldCheck, Search, ShoppingBag, KeyRound, ArrowRight, Scale, Swords } from 'lucide-vue-next';
 import PageHeader from '@/components/admin/PageHeader.vue';
 import Field from '@/components/admin/Field.vue';
 import Toggle from '@/components/admin/Toggle.vue';
@@ -10,7 +10,7 @@ import CopyField from '@/components/admin/CopyField.vue';
 
 const props = defineProps({ groups: Array, group: Object, fields: Array, context: Object });
 
-const icons = { general: Settings2, branding: Palette, contact: Contact, payments: CreditCard, legal: Scale, gmodstore: ShoppingBag, notifications: Bell, access: ShieldCheck, seo: Search };
+const icons = { general: Settings2, branding: Palette, contact: Contact, payments: CreditCard, legal: Scale, gmodstore: ShoppingBag, fields_of_sorrow: Swords, notifications: Bell, access: ShieldCheck, seo: Search };
 
 const initial = {};
 props.fields.forEach((f) => {
@@ -87,6 +87,10 @@ const otherFields = computed(() => props.fields.filter((f) => f.type !== 'image'
                 <div v-if="group.key === 'gmodstore' && context" class="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white/[0.03] p-5 text-sm shadow-[inset_0_0_0_1px_var(--line)]">
                     <span class="flex items-center gap-2 text-muted"><KeyRound :size="15" /> The key is stored encrypted and is never sent back to the browser.</span>
                     <Link :href="context.store_admin" class="btn btn-glass btn-sm">Manage products <ArrowRight :size="14" /></Link>
+                </div>
+                <div v-if="group.key === 'fields_of_sorrow' && context" class="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white/[0.03] p-5 text-sm shadow-[inset_0_0_0_1px_var(--line)]">
+                    <a :href="context.page_url" target="_blank" rel="noopener" class="font-mono text-xs text-muted hover:text-text">{{ context.page_url }}</a>
+                    <Link :href="context.donations_admin" class="btn btn-glass btn-sm">View donations <ArrowRight :size="14" /></Link>
                 </div>
                 <div v-if="group.key === 'access' && context" class="mt-8 space-y-2 rounded-2xl bg-white/[0.03] p-5 text-sm shadow-[inset_0_0_0_1px_var(--line)]">
                     <div>Your Discord ID: <span class="font-mono text-text">{{ context.me }}</span></div>

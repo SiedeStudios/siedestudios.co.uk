@@ -3,8 +3,9 @@
 Portfolio, client payments and studio tools for [siedestudios.co.uk](https://siedestudios.co.uk), built with **Laravel 13**, **Inertia 3 + Vue 3**, **Tailwind CSS 4** and **GSAP**.
 
 - **Public site:** Home, Work (projects by category, with screenshot galleries), Services, Contact, and Pay (invoices via PayPal).
+- **Fields of Sorrow:** the game's own page at `/fields-of-sorrow`, with a production fund that takes donations through the same PayPal IPN pipeline as invoices.
 - **Hidden tools:** a private pastebin (`/s/{id}`) and testimonial invite links (`/testimonial/{token}`).
-- **Admin panel** at `/admin`, with **Discord-only sign-in**. It has a dashboard, projects, categories, services, testimonials, invoices, the PayPal IPN log, shares, messages and settings. Settings are stored in the database and include logo, favicon, social image, accent colour and PayPal email uploads/fields.
+- **Admin panel** at `/admin`, with **Discord-only sign-in**. It has a dashboard, projects, categories, services, testimonials, invoices, donations, the PayPal IPN log, shares, messages and settings. Settings are stored in the database and include logo, favicon, social image, accent colour and PayPal email uploads/fields.
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/SiedeStudios/siedestudios.co.uk?ref=redesign)
 
@@ -111,6 +112,26 @@ The IPN handler in `app/Services/PayPal` is a modernised port of [PHP-PayPal-IPN
 
 ---
 
+## Fields of Sorrow (game page and production fund)
+
+`/fields-of-sorrow` is the page for the game. It has its own look (fonts, artwork and motion live in `resources/css/fields-of-sorrow.css`, `resources/js/components/fields-of-sorrow/` and `resources/images/fields-of-sorrow/`) and drops the studio header and footer.
+
+The production fund uses the PayPal account and sandbox switch from **Settings → Payments**. Its limits are under **Settings → Fields of Sorrow**: open or closed, preset amounts, smallest and largest donation, an optional funding target, and whether the supporters list is shown. The fund stays closed until a PayPal business email is set.
+
+How a donation is counted:
+
+1. The form records a `pending` donation with a random token and hands the donor to PayPal (`/fields-of-sorrow/donate/{token}`), with the token in `custom`.
+2. PayPal posts its IPN to the same `/paypal/ipn` endpoint as invoices. Once verified, the processor checks the receiver, the status (`Completed`), the currency and that the transaction is new, then marks the donation `completed` with the amount PayPal reports.
+3. Refunds and reversals take the donation back out of the total; a cancelled reversal puts it back.
+
+Nothing is counted from the donor's browser: the thanks page only reports what the IPN has recorded. Stored per donation: amount, currency, status, PayPal transaction ID, timestamps and the display name if the donor asked to be listed. The IPN log for a fund payment keeps only the payment fields, so no donor email address is stored. Donations that are started and never paid are pruned after 14 days.
+
+**Admin → Donations** lists confirmed donations with the totals, and can take a name off the public supporters list.
+
+To show the game's opening film instead of the studio ident, put it at `public/video/fields-of-sorrow/intro.mp4`.
+
+Fonts on the page are self-hosted: League Gothic, Old Standard TT and Stardos Stencil (SIL Open Font License) and Special Elite (Apache License 2.0).
+
 ## Testimonials
 
 1. **Admin → Testimonials → Invite client.** Enter their name, company and role, and optionally upload an avatar and attach the testimonial to a project.
@@ -150,12 +171,13 @@ composer run dev                          # or: php artisan serve & npm run dev
 php artisan test
 ```
 
-The feature tests cover the IPN rules (verification, amount, currency, receiver, duplicates, refunds, outages), Discord sign-in and the allowlist, public pages and forms, invoices, shares, testimonials and settings uploads.
+The feature tests cover the IPN rules (verification, amount, currency, receiver, duplicates, refunds, outages), the Fields of Sorrow donation flow, Discord sign-in and the allowlist, public pages and forms, invoices, shares, testimonials and settings uploads.
 
 ### Project layout
 
 ```
-app/Services/PayPal/     IPN listener + invoice payment processor
+app/Services/PayPal/     IPN listener + payment processor (invoices and donations)
+app/Services/ProductionFund.php  Fields of Sorrow fund: limits, totals, PayPal hand-over
 app/Support/Settings.php Database-backed settings (schema in config/site.php)
 app/Http/Controllers/    Public pages, Discord auth, admin (Admin/*)
 resources/js/pages/      Inertia pages (public + Admin/*)

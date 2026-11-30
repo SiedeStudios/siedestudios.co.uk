@@ -76,6 +76,14 @@ const sections = [
             <li><strong>Kept for:</strong> {{ retention.financial_years }} years. HM Revenue &amp; Customs requires records to be kept for 6 years from the end of the financial year they relate to.</li>
         </ul>
 
+        <h3>When you give to the Fields of Sorrow production fund</h3>
+        <p>The amount and date of your donation, PayPal's transaction ID and, only if you tick the box asking us to show it, the name you give for the supporters' list. <strong>We don't keep your PayPal email address, and we never see your card or bank details</strong> — PayPal handles the payment itself.</p>
+        <ul>
+            <li><strong>Why:</strong> to count your donation towards the fund, keep business records and, if you asked, list your name on the Fields of Sorrow page.</li>
+            <li><strong>Lawful basis:</strong> our legitimate interest in funding the game and our legal obligation to keep accounting records. Showing your name is by your consent, which you can withdraw at any time by emailing us, and we'll take the name down.</li>
+            <li><strong>Kept for:</strong> {{ retention.financial_years }} years. A donation that is started but never paid at PayPal is deleted after {{ retention.unpaid_donation_days }} days.</li>
+        </ul>
+
         <h3>Testimonials</h3>
         <p>If you leave a review: your name, company, role, photo (if provided), review text and star rating.</p>
         <ul>
@@ -112,7 +120,7 @@ const sections = [
                 <tbody>
                     <tr v-if="business.hosting"><td>{{ business.hosting }}</td><td>Hosts this website and its database (our processor).</td><td>EU</td></tr>
                     <tr><td>Cloudflare, Inc.</td><td>Domain name system (DNS) and, where enabled, security and performance for the site (our processor).</td><td>Global, incl. USA</td></tr>
-                    <tr><td>PayPal (Europe) S.à r.l. et Cie, S.C.A.</td><td>Processes invoice payments. PayPal is an independent controller of the data you give it — see <a href="https://www.paypal.com/uk/legalhub/privacy-full" target="_blank" rel="noopener">PayPal's privacy statement</a>.</td><td>Luxembourg / global</td></tr>
+                    <tr><td>PayPal (Europe) S.à r.l. et Cie, S.C.A.</td><td>Processes invoice payments and donations. PayPal is an independent controller of the data you give it — see <a href="https://www.paypal.com/uk/legalhub/privacy-full" target="_blank" rel="noopener">PayPal's privacy statement</a>.</td><td>Luxembourg / global</td></tr>
                     <tr><td>Discord Inc.</td><td>Sign-in for the client portal (independent controller of your Discord account).<template v-if="discord_alerts"> We also receive notifications about new enquiries, payments and portal activity in our own private Discord channel; these include your name, email and part of your message.</template></td><td>USA</td></tr>
                     <tr v-if="analytics"><td>Google LLC</td><td>Google Analytics, only if you accept analytics cookies (our processor).</td><td>USA</td></tr>
                     <tr><td>Our email provider</td><td>Sending and receiving email when we reply to you.</td><td>UK / EU</td></tr>

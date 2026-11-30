@@ -48,6 +48,7 @@ class SettingsController extends Controller
                 'payments' => ['ipn_url' => route('paypal.ipn')],
                 'access' => ['env_ids' => config('site.admin_discord_ids'), 'me' => auth()->user()->discord_id],
                 'gmodstore' => ['store_admin' => route('admin.store.index')],
+                'fields_of_sorrow' => ['page_url' => route('fields-of-sorrow'), 'donations_admin' => route('admin.donations.index')],
                 default => null,
             },
         ]);

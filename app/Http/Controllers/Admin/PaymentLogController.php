@@ -16,6 +16,7 @@ class PaymentLogController extends Controller
             'logs' => IpnLog::with('invoice:id,reference')->latest('id')->paginate(25)->through(fn (IpnLog $log) => [
                 ...$log->toArray(),
                 'invoice' => $log->invoice?->reference,
+                'donation' => $log->donation_id !== null,
             ]),
             'ipn_url' => route('paypal.ipn'),
             'sandbox' => $settings->bool('paypal_sandbox'),

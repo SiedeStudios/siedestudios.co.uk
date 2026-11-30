@@ -3,6 +3,8 @@
 use App\Http\Controllers\Auth\DevLoginController;
 use App\Http\Controllers\Auth\DiscordAuthController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\DonationController;
+use App\Http\Controllers\FieldsOfSorrowController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LegalController;
 use App\Http\Controllers\PaymentController;
@@ -37,6 +39,12 @@ Route::get('/pay', [PaymentController::class, 'lookup'])->name('pay.lookup');
 Route::post('/pay', [PaymentController::class, 'find'])->middleware('throttle:public-forms')->name('pay.find');
 Route::get('/pay/{invoice:reference}', [PaymentController::class, 'show'])->name('pay.show');
 Route::post('/paypal/ipn', PayPalIpnController::class)->name('paypal.ipn');
+
+// Fields of Sorrow: the game page and its production fund (paid through the same PayPal IPN endpoint)
+Route::get('/fields-of-sorrow', FieldsOfSorrowController::class)->name('fields-of-sorrow');
+Route::post('/fields-of-sorrow/donate', [DonationController::class, 'store'])->middleware('throttle:public-forms')->name('fields-of-sorrow.donate');
+Route::get('/fields-of-sorrow/donate/{donation}', [DonationController::class, 'checkout'])->name('fields-of-sorrow.checkout');
+Route::get('/fields-of-sorrow/thanks/{donation}', [DonationController::class, 'thanks'])->name('fields-of-sorrow.thanks');
 
 // Testimonial invites
 Route::get('/testimonial/{token}', [TestimonialSubmissionController::class, 'show'])->name('testimonial.show');

@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ClientController;
 use App\Http\Controllers\Admin\ClientProjectController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DonationController;
 use App\Http\Controllers\Admin\InvoiceController;
 use App\Http\Controllers\Admin\MessageController;
 use App\Http\Controllers\Admin\MonitorController;
@@ -58,6 +59,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::resource('invoices', InvoiceController::class);
     Route::patch('invoices/{invoice}/status', [InvoiceController::class, 'status'])->name('invoices.status');
     Route::get('payments', PaymentLogController::class)->name('payments.index');
+
+    Route::get('donations', [DonationController::class, 'index'])->name('donations.index');
+    Route::delete('donations/{donation:id}/name', [DonationController::class, 'removeName'])->name('donations.name.destroy');
 
     Route::get('store', [StoreProductController::class, 'index'])->name('store.index');
     Route::post('store', [StoreProductController::class, 'store'])->name('store.store');

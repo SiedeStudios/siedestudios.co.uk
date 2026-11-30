@@ -6,6 +6,7 @@ import PublicLayout from '@/layouts/PublicLayout.vue';
 import AdminLayout from '@/layouts/AdminLayout.vue';
 import BareLayout from '@/layouts/BareLayout.vue';
 import PortalLayout from '@/layouts/PortalLayout.vue';
+import FieldsOfSorrowLayout from '@/layouts/FieldsOfSorrowLayout.vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import { magnetic } from '@/lib/magnetic';
 import { spotlight } from '@/lib/spotlight';
@@ -27,6 +28,7 @@ createInertiaApp({
         if (BARE.includes(name)) return BareLayout;
         if (name.startsWith('Admin/')) return AdminLayout;
         if (name.startsWith('Portal/')) return PortalLayout;
+        if (name.startsWith('FieldsOfSorrow/')) return FieldsOfSorrowLayout;
         return PublicLayout;
     },
     setup({ el, App, props, plugin }) {

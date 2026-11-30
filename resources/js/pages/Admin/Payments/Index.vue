@@ -36,6 +36,7 @@ const open = ref(null);
                     <span class="chip">{{ log.outcome?.replaceAll('_', ' ') }}</span>
                     <span class="flex-1"></span>
                     <Link v-if="log.invoice" :href="`/admin/invoices/${log.invoice}`" class="font-mono text-xs hover:text-accent-hot" @click.stop>{{ log.invoice }}</Link>
+                    <Link v-else-if="log.donation" href="/admin/donations" class="text-xs hover:text-accent-hot" @click.stop>Donation</Link>
                     <span v-if="log.mc_gross" class="tabular-nums">{{ money(log.mc_gross, log.mc_currency || 'GBP') }}</span>
                     <span class="text-xs text-muted">{{ ago(log.created_at) }}</span>
                     <ChevronDown :size="16" class="text-muted transition-transform" :class="open === log.id ? 'rotate-180' : ''" />
@@ -46,7 +47,7 @@ const open = ref(null);
                 </div>
             </li>
         </ul>
-        <EmptyState v-else :icon="CreditCard" title="No notifications yet" description="When a client pays an invoice, PayPal's IPN messages will appear here." />
+        <EmptyState v-else :icon="CreditCard" title="No notifications yet" description="When a client pays an invoice or someone gives to the production fund, PayPal's IPN messages will appear here." />
     </div>
     <Pagination :paginator="logs" />
 </template>
