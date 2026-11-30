@@ -3,9 +3,9 @@
 Portfolio, client payments and studio tools for [siedestudios.co.uk](https://siedestudios.co.uk), built with **Laravel 13**, **Inertia 3 + Vue 3**, **Tailwind CSS 4** and **GSAP**.
 
 - **Public site:** Home, Work (projects by category, with screenshot galleries), Services, Contact, and Pay (invoices via PayPal).
-- **Fields of Sorrow:** the game's own page at `/fields-of-sorrow`, with a production fund that takes donations through the same PayPal IPN pipeline as invoices.
+- **Fields of Sorrow:** the game's own page at `/fields-of-sorrow`, with a production fund that takes donations through the same PayPal IPN pipeline as invoices, and a playtest sign-up.
 - **Hidden tools:** a private pastebin (`/s/{id}`) and testimonial invite links (`/testimonial/{token}`).
-- **Admin panel** at `/admin`, with **Discord-only sign-in**. It has a dashboard, projects, categories, services, testimonials, invoices, donations, the PayPal IPN log, shares, messages and settings. Settings are stored in the database and include logo, favicon, social image, accent colour and PayPal email uploads/fields.
+- **Admin panel** at `/admin`, with **Discord-only sign-in**. It has a dashboard, projects, categories, services, testimonials, invoices, donations, playtest sign-ups, the PayPal IPN log, shares, messages and settings. Settings are stored in the database and include logo, favicon, social image, accent colour and PayPal email uploads/fields.
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/SiedeStudios/siedestudios.co.uk?ref=redesign)
 
@@ -128,6 +128,12 @@ Nothing is counted from the donor's browser: the thanks page only reports what t
 
 **Admin → Donations** lists confirmed donations with the totals, and can take a name off the public supporters list. A payment PayPal is holding (`Pending`) is listed there as **Held by PayPal** with the reason, and is counted when PayPal reports it as completed.
 
+### Playtest sign-up
+
+The page has a sign-up form for playtests: name, email address and Discord username. Nobody can sign up without ticking that they agree to the playtest terms at `/fields-of-sorrow/playtest-terms`, whose main rule is that nothing from a playtest is shared with anyone. The wording lives in `app/Support/PlaytestTerms.php`; each sign-up stores the version it agreed to, so bump `VERSION` there whenever the wording changes.
+
+**Admin → Playtesters** lists sign-ups, downloads them as CSV and can remove one. The form is switched on and off under **Settings → Fields of Sorrow**, and a Discord alert for new sign-ups under **Settings → Notifications**. Signing up twice with the same email changes nothing. Sign-ups are deleted after 24 months (`privacy:prune`).
+
 To show the game's opening film instead of the studio ident, put it at `public/video/fields-of-sorrow/intro.mp4`.
 
 Fonts on the page are self-hosted: League Gothic, Old Standard TT and Stardos Stencil (SIL Open Font License) and Special Elite (Apache License 2.0).
@@ -171,7 +177,7 @@ composer run dev                          # or: php artisan serve & npm run dev
 php artisan test
 ```
 
-The feature tests cover the IPN rules (verification, amount, currency, receiver, duplicates, refunds, outages), the Fields of Sorrow donation flow, Discord sign-in and the allowlist, public pages and forms, invoices, shares, testimonials and settings uploads.
+The feature tests cover the IPN rules (verification, amount, currency, receiver, duplicates, refunds, outages), the Fields of Sorrow donation flow and playtest sign-up, Discord sign-in and the allowlist, public pages and forms, invoices, shares, testimonials and settings uploads.
 
 ### Project layout
 

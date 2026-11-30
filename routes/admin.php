@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\InvoiceController;
 use App\Http\Controllers\Admin\MessageController;
 use App\Http\Controllers\Admin\MonitorController;
 use App\Http\Controllers\Admin\PaymentLogController;
+use App\Http\Controllers\Admin\PlaytestSignupController;
 use App\Http\Controllers\Admin\ProjectController;
 use App\Http\Controllers\Admin\ProjectImageController;
 use App\Http\Controllers\Admin\ServiceController;
@@ -62,6 +63,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
     Route::get('donations', [DonationController::class, 'index'])->name('donations.index');
     Route::delete('donations/{donation:id}/name', [DonationController::class, 'removeName'])->name('donations.name.destroy');
+
+    Route::get('playtest', [PlaytestSignupController::class, 'index'])->name('playtest.index');
+    Route::get('playtest/export', [PlaytestSignupController::class, 'export'])->name('playtest.export');
+    Route::delete('playtest/{signup}', [PlaytestSignupController::class, 'destroy'])->name('playtest.destroy');
 
     Route::get('store', [StoreProductController::class, 'index'])->name('store.index');
     Route::post('store', [StoreProductController::class, 'store'])->name('store.store');

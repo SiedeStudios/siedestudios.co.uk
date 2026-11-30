@@ -3,15 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Services\ProductionFund;
+use App\Support\Settings;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/** The Fields of Sorrow game page, with its production fund. */
+/** The Fields of Sorrow game page, with its production fund and playtest sign-up. */
 class FieldsOfSorrowController extends Controller
 {
     public const DESCRIPTION = 'A single-player First World War shooter from SiedeStudios. You serve with the East Pennine Regiment, and your decisions change how the campaign plays out and ends.';
 
-    public function __invoke(ProductionFund $fund): Response
+    public function __invoke(ProductionFund $fund, Settings $settings): Response
     {
         // Drop the opening film at this path and the studio section shows it instead of the ident.
         $intro = is_file(public_path('video/fields-of-sorrow/intro.mp4'));
@@ -26,6 +27,9 @@ class FieldsOfSorrowController extends Controller
                 'goal' => $fund->goal(),
                 ...$fund->totals(),
                 'supporters' => $fund->supporters(),
+            ],
+            'playtest' => [
+                'open' => $settings->bool('fos_playtest_open'),
             ],
             'film' => [
                 'intro' => $intro,

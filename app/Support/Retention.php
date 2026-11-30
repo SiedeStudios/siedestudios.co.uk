@@ -17,6 +17,9 @@ class Retention
     /** Testimonial invites that were never filled in. */
     public const UNUSED_INVITE_MONTHS = 12;
 
+    /** Playtest sign-ups (name, email, Discord username). */
+    public const PLAYTEST_SIGNUP_MONTHS = 24;
+
     /** Donations that were started but never paid at PayPal. */
     public const UNPAID_DONATION_DAYS = 14;
 

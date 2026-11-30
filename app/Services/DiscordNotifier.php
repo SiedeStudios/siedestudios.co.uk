@@ -10,6 +10,7 @@ use App\Models\Donation;
 use App\Models\Invoice;
 use App\Models\Message;
 use App\Models\Monitor;
+use App\Models\PlaytestSignup;
 use App\Models\Testimonial;
 use App\Models\User;
 use App\Support\Settings;
@@ -55,6 +56,14 @@ class DiscordNotifier
         $this->send('Donation to the Fields of Sorrow fund', Number::currency((float) $donation->paid_amount, $donation->currency).' from '.($donation->display_name ?: 'an unnamed supporter'), [
             ['name' => 'PayPal txn', 'value' => $donation->paypal_txn_id ?: '—', 'inline' => true],
         ], route('admin.donations.index'));
+    }
+
+    public function playtestSignup(PlaytestSignup $signup): void
+    {
+        $this->send($signup->name.' signed up for the Fields of Sorrow playtest', 'Agreed to the playtest terms ('.$signup->terms_version.').', [
+            ['name' => 'Email', 'value' => $signup->email, 'inline' => true],
+            ['name' => 'Discord', 'value' => $signup->discord, 'inline' => true],
+        ], route('admin.playtest.index'));
     }
 
     public function testimonialSubmitted(Testimonial $testimonial): void

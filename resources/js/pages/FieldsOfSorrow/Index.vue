@@ -10,12 +10,13 @@ import FosOrders from '@/components/fields-of-sorrow/FosOrders.vue';
 import FosLine from '@/components/fields-of-sorrow/FosLine.vue';
 import FosTimeline from '@/components/fields-of-sorrow/FosTimeline.vue';
 import FosReel from '@/components/fields-of-sorrow/FosReel.vue';
+import FosPlaytest from '@/components/fields-of-sorrow/FosPlaytest.vue';
 import FosFund from '@/components/fields-of-sorrow/FosFund.vue';
 import FosFooter from '@/components/fields-of-sorrow/FosFooter.vue';
 import { ScrollTrigger } from '@/lib/motion';
 import { jumpTo } from '@/lib/fieldsOfSorrow';
 
-defineProps({ fund: Object, film: Object });
+defineProps({ fund: Object, playtest: Object, film: Object });
 
 /* Arriving on a section link (PayPal's "cancel" comes back to #fund): go there once the page has its final height. */
 onMounted(async () => {
@@ -36,7 +37,7 @@ onMounted(async () => {
     <div class="fos">
         <FosBackdrop />
         <a class="fos-skip" href="#regiment">Skip to content</a>
-        <FosBar />
+        <FosBar :playtest="playtest.open" />
 
         <main>
             <FosFront />
@@ -46,8 +47,9 @@ onMounted(async () => {
             <FosLine />
             <FosTimeline />
             <FosReel :film="film" />
+            <FosPlaytest v-if="playtest.open" :number="6" />
             <div class="fos-wire" aria-hidden="true"></div>
-            <FosFund :fund="fund" />
+            <FosFund :fund="fund" :number="playtest.open ? 7 : 6" />
         </main>
 
         <FosFooter />

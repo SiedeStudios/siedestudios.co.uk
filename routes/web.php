@@ -9,6 +9,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LegalController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PayPalIpnController;
+use App\Http\Controllers\PlaytestSignupController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\ShareController;
@@ -40,11 +41,13 @@ Route::post('/pay', [PaymentController::class, 'find'])->middleware('throttle:pu
 Route::get('/pay/{invoice:reference}', [PaymentController::class, 'show'])->name('pay.show');
 Route::post('/paypal/ipn', PayPalIpnController::class)->name('paypal.ipn');
 
-// Fields of Sorrow: the game page and its production fund (paid through the same PayPal IPN endpoint)
+// Fields of Sorrow: the game page, its production fund (paid through the same PayPal IPN endpoint) and playtest sign-ups
 Route::get('/fields-of-sorrow', FieldsOfSorrowController::class)->name('fields-of-sorrow');
 Route::post('/fields-of-sorrow/donate', [DonationController::class, 'store'])->middleware('throttle:public-forms')->name('fields-of-sorrow.donate');
 Route::get('/fields-of-sorrow/donate/{donation}', [DonationController::class, 'checkout'])->name('fields-of-sorrow.checkout');
 Route::get('/fields-of-sorrow/thanks/{donation}', [DonationController::class, 'thanks'])->name('fields-of-sorrow.thanks');
+Route::post('/fields-of-sorrow/playtest', [PlaytestSignupController::class, 'store'])->middleware('throttle:public-forms')->name('fields-of-sorrow.playtest');
+Route::get('/fields-of-sorrow/playtest-terms', [PlaytestSignupController::class, 'terms'])->name('fields-of-sorrow.playtest-terms');
 
 // Testimonial invites
 Route::get('/testimonial/{token}', [TestimonialSubmissionController::class, 'show'])->name('testimonial.show');

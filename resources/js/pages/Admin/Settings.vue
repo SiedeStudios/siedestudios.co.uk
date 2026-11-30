@@ -90,7 +90,10 @@ const otherFields = computed(() => props.fields.filter((f) => f.type !== 'image'
                 </div>
                 <div v-if="group.key === 'fields_of_sorrow' && context" class="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white/[0.03] p-5 text-sm shadow-[inset_0_0_0_1px_var(--line)]">
                     <a :href="context.page_url" target="_blank" rel="noopener" class="font-mono text-xs text-muted hover:text-text">{{ context.page_url }}</a>
-                    <Link :href="context.donations_admin" class="btn btn-glass btn-sm">View donations <ArrowRight :size="14" /></Link>
+                    <span class="flex flex-wrap gap-2">
+                        <Link :href="context.playtest_admin" class="btn btn-glass btn-sm">Playtest sign-ups <ArrowRight :size="14" /></Link>
+                        <Link :href="context.donations_admin" class="btn btn-glass btn-sm">View donations <ArrowRight :size="14" /></Link>
+                    </span>
                 </div>
                 <div v-if="group.key === 'access' && context" class="mt-8 space-y-2 rounded-2xl bg-white/[0.03] p-5 text-sm shadow-[inset_0_0_0_1px_var(--line)]">
                     <div>Your Discord ID: <span class="font-mono text-text">{{ context.me }}</span></div>

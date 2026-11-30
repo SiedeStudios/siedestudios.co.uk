@@ -354,6 +354,41 @@
 .fos-reel__play:hover i { transform: scale(1.08) rotate(-4deg); background: #ff4a67; }
 .fos-reel__caption { margin-top: 1rem; font: 400 0.74rem/1.3 var(--fos-typed); letter-spacing: 0.18em; text-transform: uppercase; color: var(--fos-khaki); text-align: right; }
 
+/* ---------- playtest signup: an attestation paper ---------- */
+.fos-playtest { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+.fos-playtest::before { background: radial-gradient(ellipse 46% 46% at 26% 50%, rgba(190, 118, 48, 0.2), transparent 70%); }
+.fos-playtest__copy .fos-btn { margin-top: 1.7rem; }
+.fos-attest { max-width: 37rem; padding: clamp(2rem, 4vw, 2.9rem) clamp(1.3rem, 3vw, 2.4rem) clamp(1.6rem, 3vw, 2.3rem); transform: rotate(-1.3deg); }
+.fos-attest::before {
+    clip-path: var(--fos-edge-sheet-b);
+    background:
+        linear-gradient(180deg, transparent calc(33% - 1px), rgba(70, 50, 20, 0.18) 33%, rgba(255, 255, 255, 0.24) calc(33% + 1.5px), transparent calc(33% + 3px)),
+        linear-gradient(180deg, transparent calc(67% - 1px), rgba(255, 255, 255, 0.24) 67%, rgba(70, 50, 20, 0.18) calc(67% + 1.5px), transparent calc(67% + 3px)),
+        radial-gradient(ellipse 36% 18% at 6% 98%, rgba(118, 84, 42, 0.24), transparent 70%),
+        var(--fos-paper-2) var(--fos-paper-img);
+}
+.fos-attest__top { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.fos-attest__form { font: 400 0.74rem/1.3 var(--fos-typed); letter-spacing: 0.18em; text-transform: uppercase; color: var(--fos-drab); }
+.fos-attest__no { font: 400 0.82rem/1.3 var(--fos-text); white-space: nowrap; }
+.fos-attest__title { font: 400 2.6rem/1 var(--fos-display); letter-spacing: 0.06em; text-transform: uppercase; margin: 0.3rem 0 0.9rem; padding-bottom: 0.75rem; background: linear-gradient(var(--fos-ink), var(--fos-ink)) 0 100% / 100% 2px no-repeat, linear-gradient(var(--fos-ink), var(--fos-ink)) 0 calc(100% - 5px) / 100% 1px no-repeat; }
+.fos-attest__sub { font: italic 400 0.98rem/1.4 var(--fos-text); text-align: center; }
+.fos-attest__questions { list-style: none; counter-reset: fos-question; margin: 0.9rem 0 0; padding: 0; }
+.fos-attest__questions li { counter-increment: fos-question; position: relative; padding: 0.65rem 0 0.2rem 2rem; }
+.fos-attest__questions li::before { content: counter(fos-question) "."; position: absolute; left: 0; top: 0.65rem; font: 700 1.05rem/1.5 var(--fos-text); }
+.fos-attest__questions label { display: block; font: 400 1.05rem/1.5 var(--fos-text); }
+.fos-attest__questions .fos-chit__error { margin: 0.5rem 0 0; }
+.fos-attest__trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.fos-attest__oath { align-items: flex-start; margin-top: 1.5rem; line-height: 1.45; }
+.fos-attest__oath input { margin-top: 0.05rem; }
+.fos-attest__oath a { text-decoration: underline; text-decoration-color: var(--fos-poppy); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.fos-attest__oath + .fos-chit__error { margin: 0.7rem 0 0; }
+.fos-attest__go { width: 100%; margin-top: 1.6rem; font-size: 1.6rem; padding: 1.1rem 1rem 0.9rem; }
+.fos-attest__done { position: relative; padding: 0.4rem 0 1.2rem; min-height: 13rem; }
+.fos-attest__done p { max-width: 24rem; }
+.fos-attest__done p + p { margin-top: 0.8rem; }
+.fos-attest__done-title { font: 700 1.5rem/1.2 var(--fos-text); }
+.fos-attest__stamp { position: absolute; right: -0.4rem; bottom: -0.8rem; width: clamp(7rem, 13vw, 9.5rem); color: var(--fos-violet); transform: rotate(9deg); opacity: 0.85; mix-blend-mode: multiply; }
+
 /* ---------- the fund ---------- */
 .fos-fund { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(2rem, 6vw, 6rem); align-items: start; }
 .fos-fund::before { background: radial-gradient(ellipse 44% 44% at 76% 46%, rgba(190, 118, 48, 0.22), transparent 70%); }
@@ -397,9 +432,9 @@
 .fos-amt__ring path { fill: none; stroke: var(--fos-poppy); stroke-width: 2.6; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0.9; transition: stroke-dashoffset 0.2s ease-in; }
 .fos-amt input:checked ~ .fos-amt__ring path { stroke-dashoffset: 0; transition: stroke-dashoffset 0.45s cubic-bezier(0.3, 0.7, 0.3, 1); }
 .fos-chit__other { flex-basis: 100%; margin-top: 0.7rem; }
-.fos-chit input.fos-typed { display: block; width: 100%; margin-top: 0.35rem; background: transparent; border: 0; border-bottom: 2px dotted var(--fos-ink); padding: 0.35rem 0.1rem 0.25rem; font-size: 1.15rem; letter-spacing: 0.02em; text-transform: none; color: var(--fos-ribbon); border-radius: 0; }
-.fos-chit input.fos-typed::placeholder { color: rgba(27, 33, 48, 0.4); }
-.fos-chit input.fos-typed:focus { outline: 0; border-bottom: 2px solid var(--fos-poppy); }
+.fos-chit input.fos-typed, .fos-attest input.fos-typed { display: block; width: 100%; margin-top: 0.35rem; background: transparent; border: 0; border-bottom: 2px dotted var(--fos-ink); padding: 0.35rem 0.1rem 0.25rem; font-size: 1.15rem; letter-spacing: 0.02em; text-transform: none; color: var(--fos-ribbon); border-radius: 0; }
+.fos-chit input.fos-typed::placeholder, .fos-attest input.fos-typed::placeholder { color: rgba(27, 33, 48, 0.4); }
+.fos-chit input.fos-typed:focus, .fos-attest input.fos-typed:focus { outline: 0; border-bottom: 2px solid var(--fos-poppy); }
 .fos-chit__field { display: block; margin-top: 1.6rem; }
 .fos-chit__field small { text-transform: none; letter-spacing: 0.04em; color: var(--fos-drab); font-size: 1em; }
 .fos-chit__check { display: flex; align-items: center; gap: 0.7rem; margin-top: 0.9rem; font-size: 1rem; cursor: pointer; }
@@ -439,10 +474,26 @@
 .fos-receipt__wait { display: inline-block; width: 0.7em; height: 0.7em; margin-right: 0.5em; border-radius: 50%; background: var(--fos-poppy); animation: fos-pulse 1.4s ease-in-out infinite; }
 @keyframes fos-pulse { 50% { opacity: 0.25; transform: scale(0.7); } }
 
+/* ---------- playtest terms ---------- */
+.fos-terms-page { min-height: 100svh; display: grid; justify-items: center; align-items: start; padding: clamp(3rem, 8vw, 6rem) 1.25rem clamp(4rem, 10vw, 8rem); background: #08080a; }
+.fos-terms { width: min(46rem, 100%); padding: clamp(2.2rem, 6vw, 3.6rem) clamp(1.4rem, 6vw, 3.6rem) clamp(2rem, 5vw, 3rem); }
+.fos-terms::before { box-shadow: inset 0 0 90px rgba(112, 82, 40, 0.3); }
+.fos-terms__lede { font-size: 1.15rem; max-width: 27rem; }
+.fos-terms__clauses { list-style: none; counter-reset: fos-clause; margin: 1.8rem 0 0; padding: 0; }
+.fos-terms__clauses li { counter-increment: fos-clause; padding-top: 1.3rem; margin-top: 1.3rem; border-top: 1px solid rgba(29, 26, 21, 0.3); }
+.fos-terms__clauses h2 { font: 400 1.7rem/1.05 var(--fos-display); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 0.5rem; }
+.fos-terms__clauses h2::before { content: counter(fos-clause) ". "; color: var(--fos-blood); }
+.fos-terms__clauses p + p { margin-top: 0.7rem; }
+.fos-terms__foot { margin-top: 2rem; padding-top: 1rem; border-top: 2px solid var(--fos-ink); font: 400 0.78rem/1.6 var(--fos-typed); letter-spacing: 0.08em; text-transform: uppercase; color: #4a4435; }
+.fos-terms__foot a { text-underline-offset: 3px; }
+.fos-terms__stamp { position: absolute; right: clamp(0.4rem, 4vw, 2.4rem); top: clamp(1rem, 4vw, 2.2rem); width: clamp(6.5rem, 20vw, 9.5rem); color: var(--fos-blood); transform: rotate(11deg); opacity: 0.8; mix-blend-mode: multiply; }
+
 /* ---------- smaller screens ---------- */
 @media (max-width: 899px) {
     .fos-bar__link { display: none; }
-    .fos-regiment, .fos-orders, .fos-reel, .fos-fund { grid-template-columns: minmax(0, 1fr); }
+    .fos-regiment, .fos-orders, .fos-reel, .fos-fund, .fos-playtest { grid-template-columns: minmax(0, 1fr); }
+    .fos-playtest__copy { order: -1; }
+    .fos-attest { transform: rotate(-0.5deg); }
     .fos-regiment__head { position: static; }
     .fos-diary { transform: rotate(-0.5deg); padding: 3rem 0.9rem 3rem; }
     .fos-diary__under { inset: -4px -4px 6px 6px; transform: rotate(1.4deg); }
@@ -480,6 +531,7 @@
     .fos-front__title { font-size: 33vw; }
     .fos-front__lede { font-size: 1.02rem; }
     .fos-front__stamp-wrap { width: 5.6rem; top: 4.4rem; right: 0.9rem; }
+    .fos-terms__stamp { position: relative; right: auto; top: auto; margin: 1.6rem 0 0 auto; }
     .fos-front__copy { bottom: calc(var(--fos-hz) - 0.5rem); }
     .fos-front__actions { gap: 0.6rem 1.1rem; margin-top: 1.3rem; }
     .fos-front__actions .fos-btn { font-size: 1.14rem; }

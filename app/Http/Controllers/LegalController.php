@@ -20,6 +20,7 @@ class LegalController extends Controller
             'unused_invite_months' => Retention::UNUSED_INVITE_MONTHS,
             'financial_years' => Retention::FINANCIAL_YEARS,
             'unpaid_donation_days' => Retention::UNPAID_DONATION_DAYS,
+            'playtest_signup_months' => Retention::PLAYTEST_SIGNUP_MONTHS,
             'log_days' => Retention::LOG_DAYS,
         ]]);
     }

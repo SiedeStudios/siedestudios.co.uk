@@ -82,7 +82,7 @@ return [
 
         'fields_of_sorrow' => [
             'label' => 'Fields of Sorrow',
-            'description' => 'The game page at /fields-of-sorrow and its production fund. Donations are taken through the PayPal account under Payments, in the default currency.',
+            'description' => 'The game page at /fields-of-sorrow, its production fund and playtest sign-ups. Donations are taken through the PayPal account under Payments, in the default currency.',
             'fields' => [
                 'fos_fund_open' => ['type' => 'toggle', 'label' => 'Production fund open', 'default' => '1', 'rules' => ['boolean'], 'help' => 'Turn off to pause donations. The fund also stays closed until a PayPal email is set under Payments.'],
                 'fos_presets' => ['type' => 'text', 'label' => 'Preset amounts', 'default' => '5, 10, 25, 50', 'rules' => ['required', 'string', 'max:60', 'regex:/^\s*\d{1,5}(\s*,\s*\d{1,5}){0,5}\s*$/'], 'help' => 'Whole amounts, comma separated. Up to six.'],
@@ -90,6 +90,7 @@ return [
                 'fos_max' => ['type' => 'text', 'label' => 'Largest donation', 'default' => '2500', 'rules' => ['required', 'integer', 'gte:fos_min', 'max:99999']],
                 'fos_goal' => ['type' => 'text', 'label' => 'Funding target', 'default' => null, 'rules' => ['nullable', 'integer', 'min:1', 'max:99999999'], 'help' => 'Shows progress towards this amount. Leave empty to show only the amount raised.'],
                 'fos_show_supporters' => ['type' => 'toggle', 'label' => 'Show the supporters list', 'default' => '1', 'rules' => ['boolean'], 'help' => 'Lists the names of supporters who asked to be shown.'],
+                'fos_playtest_open' => ['type' => 'toggle', 'label' => 'Playtest sign-ups open', 'default' => '1', 'rules' => ['boolean'], 'help' => 'Shows the sign-up form on the page. People give their name, email and Discord username and must agree to the playtest terms.'],
             ],
         ],
 
@@ -130,6 +131,7 @@ return [
                 'notify_testimonials' => ['type' => 'toggle', 'label' => 'Testimonial submissions', 'default' => '1', 'rules' => ['boolean']],
                 'notify_monitors' => ['type' => 'toggle', 'label' => 'Status page: sites going down or recovering', 'default' => '1', 'rules' => ['boolean']],
                 'notify_portal' => ['type' => 'toggle', 'label' => 'Client portal: uploads and sign-ups', 'default' => '1', 'rules' => ['boolean']],
+                'notify_playtest' => ['type' => 'toggle', 'label' => 'Fields of Sorrow playtest sign-ups', 'default' => '1', 'rules' => ['boolean']],
             ],
         ],
 

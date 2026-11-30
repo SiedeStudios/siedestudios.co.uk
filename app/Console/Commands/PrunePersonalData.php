@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Enums\TestimonialStatus;
 use App\Models\IpnLog;
 use App\Models\Message;
+use App\Models\PlaytestSignup;
 use App\Models\Testimonial;
 use App\Support\Media;
 use App\Support\Retention;
@@ -30,8 +31,9 @@ class PrunePersonalData extends Command
             });
 
         $ipn = IpnLog::where('created_at', '<', now()->subYears(Retention::FINANCIAL_YEARS))->delete();
+        $playtesters = PlaytestSignup::where('created_at', '<', now()->subMonths(Retention::PLAYTEST_SIGNUP_MONTHS))->delete();
 
-        $this->components->info("Cleared {$ips} enquiry IP(s), deleted {$messages} old enquiry(ies), {$invites} unused testimonial invite(s) and {$ipn} old payment log(s).");
+        $this->components->info("Cleared {$ips} enquiry IP(s), deleted {$messages} old enquiry(ies), {$invites} unused testimonial invite(s), {$ipn} old payment log(s) and {$playtesters} old playtest sign-up(s).");
 
         return self::SUCCESS;
     }

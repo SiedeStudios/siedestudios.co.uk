@@ -5,7 +5,7 @@ import { useMotion } from '@/composables/useMotion';
 import { gsap, prefersReducedMotion } from '@/lib/motion';
 import { fundMoney } from '@/lib/fieldsOfSorrow';
 
-const props = defineProps({ fund: { type: Object, required: true } });
+const props = defineProps({ fund: { type: Object, required: true }, number: { type: Number, default: 6 } });
 
 const root = ref(null);
 const otherInput = ref(null);
@@ -56,7 +56,7 @@ useMotion(root, () => {
 <template>
     <section id="fund" ref="root" class="fos-section fos-fund" aria-labelledby="fund-title">
         <div class="fos-fund__copy">
-            <p class="fos-kicker">No. 6 · Production fund</p>
+            <p class="fos-kicker">No. {{ number }} · Production fund</p>
             <h2 id="fund-title" class="fos-display">Help us finish it</h2>
             <p class="fos-body">Fields of Sorrow is in development and has no store page yet. If you want to see it finished, you can put money towards making it.</p>
             <p class="fos-body">A donation is a gift to the studio. It is not a pre-order and it does not buy a copy of the game.</p>

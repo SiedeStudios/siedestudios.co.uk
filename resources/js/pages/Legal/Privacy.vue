@@ -84,6 +84,14 @@ const sections = [
             <li><strong>Kept for:</strong> {{ retention.financial_years }} years. A donation that is started but never paid at PayPal is deleted after {{ retention.unpaid_donation_days }} days.</li>
         </ul>
 
+        <h3>When you sign up for a Fields of Sorrow playtest</h3>
+        <p>Your name, email address and Discord username, and the date you agreed to the playtest terms.</p>
+        <ul>
+            <li><strong>Why:</strong> to choose playtesters, contact you about playtests, and keep a record that you agreed to keep them confidential.</li>
+            <li><strong>Lawful basis:</strong> your consent, which you give when you sign up. You can withdraw it at any time by emailing us, and we'll take you off the list.</li>
+            <li><strong>Kept for:</strong> {{ retention.playtest_signup_months }} months, then deleted automatically, or sooner if you ask.</li>
+        </ul>
+
         <h3>Testimonials</h3>
         <p>If you leave a review: your name, company, role, photo (if provided), review text and star rating.</p>
         <ul>
