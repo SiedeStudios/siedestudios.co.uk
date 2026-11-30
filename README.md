@@ -94,7 +94,7 @@ More admins can be added later in **Settings → Access**. IDs in `.env` are alw
 
 ## Payments (PayPal IPN)
 
-1. In **Admin → Settings → Payments**, set your PayPal business email and currency. Leave **Sandbox mode** on while testing.
+1. In **Admin → Settings → Payments**, set your PayPal email and currency. Leave **Sandbox mode** on while testing, and use the email of a sandbox account from [developer.paypal.com](https://developer.paypal.com/dashboard/accounts) while it is on: the sandbox does not know your real PayPal email, so it holds payments sent to it (`Pending`, reason `unilateral`) and nothing is marked paid.
 2. Create an invoice in **Admin → Invoices**. It gets a unique reference such as `SS-2611-K3F9QA` and a pay link: `https://siedestudios.co.uk/pay/SS-2611-K3F9QA`.
 3. The client opens the link and pays with PayPal (card payments work via guest checkout).
 4. PayPal posts an Instant Payment Notification to `https://siedestudios.co.uk/paypal/ipn`. The site verifies it with PayPal, checks it, and marks the invoice **Paid**. Every notification is recorded in **Admin → Payments**.
@@ -124,9 +124,9 @@ How a donation is counted:
 2. PayPal posts its IPN to the same `/paypal/ipn` endpoint as invoices. Once verified, the processor checks the receiver, the status (`Completed`), the currency and that the transaction is new, then marks the donation `completed` with the amount PayPal reports.
 3. Refunds and reversals take the donation back out of the total; a cancelled reversal puts it back.
 
-Nothing is counted from the donor's browser: the thanks page only reports what the IPN has recorded. Stored per donation: amount, currency, status, PayPal transaction ID, timestamps and the display name if the donor asked to be listed. The IPN log for a fund payment keeps only the payment fields, so no donor email address is stored. Donations that are started and never paid are pruned after 14 days.
+Nothing is counted from the donor's browser: the thanks page only reports what the IPN has recorded. Stored per donation: amount, currency, status, PayPal transaction ID, timestamps and the display name if the donor asked to be listed. The IPN log for a fund payment keeps only the payment fields, so no donor email address is stored. Donations that are started and never reach PayPal are pruned after 14 days.
 
-**Admin → Donations** lists confirmed donations with the totals, and can take a name off the public supporters list.
+**Admin → Donations** lists confirmed donations with the totals, and can take a name off the public supporters list. A payment PayPal is holding (`Pending`) is listed there as **Held by PayPal** with the reason, and is counted when PayPal reports it as completed.
 
 To show the game's opening film instead of the studio ident, put it at `public/video/fields-of-sorrow/intro.mp4`.
 

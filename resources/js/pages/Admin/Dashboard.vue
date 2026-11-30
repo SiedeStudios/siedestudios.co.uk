@@ -19,7 +19,7 @@ const greeting = computed(() => {
 });
 const yearTotal = computed(() => props.revenue.reduce((a, b) => a + b.total, 0));
 const setup = computed(() => [
-    { key: 'paypal', label: 'Add your PayPal business email', href: '/admin/settings/payments' },
+    { key: 'paypal', label: 'Add your PayPal email', href: '/admin/settings/payments' },
     { key: 'webhook', label: 'Connect a Discord webhook for alerts', href: '/admin/settings/notifications' },
     { key: 'logo', label: 'Upload a custom logo (optional)', href: '/admin/settings/branding' },
     { key: 'favicon', label: 'Upload a favicon (optional)', href: '/admin/settings/branding' },

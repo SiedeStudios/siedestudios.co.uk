@@ -160,7 +160,7 @@ class PayPalIpnTest extends TestCase
         $this->postIpn($this->ipn(['payment_status' => 'Pending', 'pending_reason' => 'echeck']));
 
         $this->assertSame(InvoiceStatus::Open, $this->invoice->fresh()->status);
-        $this->assertDatabaseHas('ipn_logs', ['outcome' => 'ignored']);
+        $this->assertDatabaseHas('ipn_logs', ['outcome' => 'held']);
     }
 
     public function test_refund_of_paid_invoice_marks_it_refunded(): void

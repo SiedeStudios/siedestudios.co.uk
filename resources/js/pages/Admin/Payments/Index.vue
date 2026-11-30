@@ -23,7 +23,7 @@ const open = ref(null);
         <h2 class="title text-lg">IPN listener URL</h2>
         <p class="mt-1 text-sm text-muted">Sent automatically with every checkout as <code class="font-mono text-xs">notify_url</code>. You can also set it in PayPal → Account Settings → Notifications → Instant payment notifications.</p>
         <CopyField class="mt-4" :value="ipn_url" :open="false" />
-        <p v-if="!paypal_email" class="mt-4 rounded-xl bg-amber-400/10 p-3 text-sm text-amber-200">No PayPal business email set — checkout is disabled. <Link href="/admin/settings/payments" class="underline">Add it in Settings</Link>.</p>
+        <p v-if="!paypal_email" class="mt-4 rounded-xl bg-amber-400/10 p-3 text-sm text-amber-200">No PayPal email set — checkout is disabled. <Link href="/admin/settings/payments" class="underline">Add it in Settings</Link>.</p>
     </section>
 
     <div class="card-solid overflow-hidden">

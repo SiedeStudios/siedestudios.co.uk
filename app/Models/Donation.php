@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
 
 /**
@@ -56,6 +58,16 @@ class Donation extends Model
         return $token;
     }
 
+    public function ipnLogs(): HasMany
+    {
+        return $this->hasMany(IpnLog::class)->latest('id');
+    }
+
+    public function latestIpnLog(): HasOne
+    {
+        return $this->hasOne(IpnLog::class)->latestOfMany();
+    }
+
     public function scopeCompleted(Builder $query): void
     {
         $query->where('status', DonationStatus::Completed);
@@ -63,11 +75,13 @@ class Donation extends Model
 
     /**
      * Donations that were started and never paid are removed by the scheduled
-     * model:prune command.
+     * model:prune command. One PayPal has told us about is kept, because a
+     * payment it is holding can still complete later.
      */
     public function prunable(): Builder
     {
         return static::where('status', DonationStatus::Pending)
-            ->where('created_at', '<', now()->subDays(Retention::UNPAID_DONATION_DAYS));
+            ->where('created_at', '<', now()->subDays(Retention::UNPAID_DONATION_DAYS))
+            ->doesntHave('ipnLogs');
     }
 }

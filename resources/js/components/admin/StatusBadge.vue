@@ -9,6 +9,8 @@ const map = {
     paid: ['Paid', 'bg-emerald-400/12 text-emerald-300'],
     refunded: ['Refunded', 'bg-sky-400/12 text-sky-300'],
     reversed: ['Reversed', 'bg-accent/15 text-accent-hot'],
+    held: ['Held by PayPal', 'bg-amber-400/12 text-amber-300'],
+    not_counted: ['Not counted', 'bg-accent/15 text-accent-hot'],
     void: ['Void', 'bg-white/[0.07] text-muted'],
     invited: ['Invited', 'bg-sky-400/12 text-sky-300'],
     pending: ['Needs review', 'bg-amber-400/12 text-amber-300'],

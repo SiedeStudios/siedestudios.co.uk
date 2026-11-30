@@ -70,8 +70,8 @@ return [
             'label' => 'Payments',
             'description' => 'PayPal Standard checkout with IPN verification, for invoices and the Fields of Sorrow production fund.',
             'fields' => [
-                'paypal_email' => ['type' => 'email', 'label' => 'PayPal business email', 'default' => null, 'rules' => ['nullable', 'email', 'max:120'], 'help' => 'Payments are only accepted when the IPN receiver matches this address.'],
-                'paypal_sandbox' => ['type' => 'toggle', 'label' => 'Sandbox mode', 'default' => '0', 'rules' => ['boolean'], 'help' => 'Use PayPal sandbox for checkout and IPN verification.'],
+                'paypal_email' => ['type' => 'email', 'label' => 'PayPal email', 'default' => null, 'rules' => ['nullable', 'email', 'max:120'], 'help' => 'The primary email of the PayPal account that receives the money. A normal or a Business account both work. Payments are only accepted when PayPal reports this address as the receiver.'],
+                'paypal_sandbox' => ['type' => 'toggle', 'label' => 'Sandbox mode', 'default' => '0', 'rules' => ['boolean'], 'help' => 'Use PayPal sandbox for checkout and IPN verification. While this is on, the PayPal email above must be a sandbox account from developer.paypal.com: the sandbox does not know your real PayPal email and holds payments sent to it.'],
                 'currency' => ['type' => 'select', 'label' => 'Default currency', 'default' => 'GBP', 'options' => 'currencies', 'rules' => ['required', 'string', 'size:3'], 'public' => true],
                 'invoice_prefix' => ['type' => 'text', 'label' => 'Invoice prefix', 'default' => 'SS', 'rules' => ['required', 'alpha_num', 'max:6']],
                 'business_name' => ['type' => 'text', 'label' => 'Business name on invoices', 'default' => 'SiedeStudios', 'rules' => ['nullable', 'string', 'max:120']],
@@ -84,7 +84,7 @@ return [
             'label' => 'Fields of Sorrow',
             'description' => 'The game page at /fields-of-sorrow and its production fund. Donations are taken through the PayPal account under Payments, in the default currency.',
             'fields' => [
-                'fos_fund_open' => ['type' => 'toggle', 'label' => 'Production fund open', 'default' => '1', 'rules' => ['boolean'], 'help' => 'Turn off to pause donations. The fund also stays closed until a PayPal business email is set under Payments.'],
+                'fos_fund_open' => ['type' => 'toggle', 'label' => 'Production fund open', 'default' => '1', 'rules' => ['boolean'], 'help' => 'Turn off to pause donations. The fund also stays closed until a PayPal email is set under Payments.'],
                 'fos_presets' => ['type' => 'text', 'label' => 'Preset amounts', 'default' => '5, 10, 25, 50', 'rules' => ['required', 'string', 'max:60', 'regex:/^\s*\d{1,5}(\s*,\s*\d{1,5}){0,5}\s*$/'], 'help' => 'Whole amounts, comma separated. Up to six.'],
                 'fos_min' => ['type' => 'text', 'label' => 'Smallest donation', 'default' => '1', 'rules' => ['required', 'integer', 'min:1', 'max:99999']],
                 'fos_max' => ['type' => 'text', 'label' => 'Largest donation', 'default' => '2500', 'rules' => ['required', 'integer', 'gte:fos_min', 'max:99999']],

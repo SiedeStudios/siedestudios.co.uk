@@ -237,15 +237,55 @@ class FieldsOfSorrowTest extends TestCase
         $this->assertDatabaseHas('ipn_logs', ['verification' => 'INVALID', 'outcome' => 'rejected']);
     }
 
-    public function test_payment_paypal_has_not_cleared_is_not_counted(): void
+    public function test_payment_paypal_is_holding_is_not_counted_until_it_completes(): void
     {
         $this->verified();
+        $this->settings(['paypal_sandbox' => false]);
         $donation = $this->pending();
 
-        $this->postIpn($this->ipn($donation, ['payment_status' => 'Pending', 'pending_reason' => 'echeck']));
+        $this->postIpn($this->ipn($donation, ['payment_status' => 'Pending', 'pending_reason' => 'unilateral']));
 
         $this->assertSame(DonationStatus::Pending, $donation->fresh()->status);
-        $this->assertDatabaseHas('ipn_logs', ['outcome' => 'ignored', 'donation_id' => $donation->id]);
+        $this->assertSame(['raised' => 0.0, 'count' => 0], app(ProductionFund::class)->totals());
+        $log = IpnLog::sole();
+        $this->assertSame('held', $log->outcome);
+        $this->assertSame($donation->id, $log->donation_id);
+        $this->assertStringContainsString('not registered or confirmed', $log->notes);
+        $this->assertStringNotContainsString('Sandbox mode', $log->notes);
+
+        // PayPal sends the same transaction again once it clears.
+        $this->postIpn($this->ipn($donation));
+
+        $this->assertSame(DonationStatus::Completed, $donation->fresh()->status);
+        $this->assertSame(['raised' => 10.0, 'count' => 1], app(ProductionFund::class)->totals());
+    }
+
+    public function test_held_sandbox_payment_explains_that_the_email_must_be_a_sandbox_account(): void
+    {
+        $this->settings(['paypal_sandbox' => true]);
+        Http::fake([IpnListener::SANDBOX_ENDPOINT => Http::response('VERIFIED')]);
+
+        $this->postIpn($this->ipn($this->pending(), ['payment_status' => 'Pending', 'pending_reason' => 'unilateral', 'test_ipn' => '1']));
+
+        $this->assertStringContainsString('has to belong to a sandbox account', IpnLog::sole()->notes);
+    }
+
+    public function test_admin_sees_a_held_donation_with_the_reason(): void
+    {
+        $this->verified();
+        $held = $this->pending(['display_name' => 'Held Donor']);
+        $this->pending();
+        $this->postIpn($this->ipn($held, ['payment_status' => 'Pending', 'pending_reason' => 'unilateral']));
+
+        $this->actingAs($this->admin())->get('/admin/donations')->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->has('donations.data', 1)
+                ->where('donations.data.0.status', 'held')
+                ->where('donations.data.0.amount', 10)
+                ->where('donations.data.0.paypal_txn_id', '5FD91234AB567890C')
+                ->where('donations.data.0.note', fn (string $note) => str_contains($note, 'PayPal is holding this payment'))
+                ->where('fund.raised', 0)
+                ->where('fund.pending', 1));
     }
 
     public function test_refund_takes_the_donation_out_of_the_fund_and_a_cancelled_reversal_puts_it_back(): void
@@ -308,9 +348,14 @@ class FieldsOfSorrowTest extends TestCase
         $paid = $this->pending(['status' => DonationStatus::Completed, 'paypal_txn_id' => 'A1', 'paid_amount' => 10, 'paid_at' => now()->subYear()]);
         $paid->forceFill(['created_at' => now()->subYear()])->save();
 
+        $held = $this->pending();
+        $held->forceFill(['created_at' => now()->subDays(15)])->save();
+        IpnLog::create(['donation_id' => $held->id, 'verification' => 'VERIFIED', 'outcome' => 'held', 'payload' => []]);
+
         $this->artisan('model:prune', ['--model' => [Donation::class]])->assertSuccessful();
 
         $this->assertModelMissing($stale);
+        $this->assertModelExists($held);
         $this->assertModelExists($recent);
         $this->assertModelExists($paid);
     }

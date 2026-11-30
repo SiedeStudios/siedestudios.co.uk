@@ -34,6 +34,20 @@ class IpnProcessor
         'item_name', 'item_number', 'custom', 'test_ipn', 'notify_version', 'ipn_track_id',
     ];
 
+    /** PayPal's pending_reason codes, in plain words for the admin log. */
+    private const PENDING_REASONS = [
+        'unilateral' => 'the PayPal email it was sent to is not registered or confirmed on a PayPal account',
+        'upgrade' => 'the receiving account has to be upgraded, or has reached its receiving limit, before it can accept the payment',
+        'verify' => 'the receiving account is not verified yet',
+        'multi_currency' => 'the receiving account does not hold this currency and has to accept the payment by hand',
+        'intl' => 'the receiving account has to accept the payment by hand',
+        'address' => 'the payer has no confirmed address and the account is set to review such payments',
+        'echeck' => 'it was paid by eCheque, which has not cleared yet',
+        'paymentreview' => 'PayPal is reviewing it',
+        'regulatory_review' => 'PayPal is reviewing it',
+        'delayed_disbursement' => 'PayPal has approved it and will pay it out shortly',
+    ];
+
     public function __construct(
         private readonly IpnListener $listener,
         private readonly Settings $settings,
@@ -281,9 +295,29 @@ class IpnProcessor
             : null;
     }
 
+    /** Anything that is not a cleared payment, refund or reversal changes nothing. */
     private function ignored(IpnLog $log, array $fields): IpnLog
     {
+        if (Str::lower($fields['payment_status'] ?? '') === 'pending') {
+            return $this->finish($log, 'VERIFIED', 'held', $this->heldNote($fields));
+        }
+
         return $this->finish($log, 'VERIFIED', 'ignored', 'Payment status "'.($fields['payment_status'] ?? 'unknown').'" recorded, no change made.');
+    }
+
+    /** PayPal has taken the payment but not passed it on yet; it sends another message when it completes. */
+    private function heldNote(array $fields): string
+    {
+        $code = Str::lower($fields['pending_reason'] ?? '');
+        $note = 'PayPal is holding this payment'
+            .(isset(self::PENDING_REASONS[$code]) ? ': '.self::PENDING_REASONS[$code] : '')
+            .($code !== '' ? " (pending reason \"{$code}\")." : '.');
+
+        if ($code === 'unilateral' && $this->settings->bool('paypal_sandbox')) {
+            $note .= ' Sandbox mode is on, so the PayPal email in Settings has to belong to a sandbox account; a real PayPal email is not known to the sandbox.';
+        }
+
+        return $note.' Nothing is counted until PayPal reports it as Completed.';
     }
 
     private function finish(IpnLog $log, string $verification, string $outcome, string $notes): IpnLog
