@@ -1,2 +1,8 @@
 User-agent: *
-Disallow:
+Disallow: /admin
+Disallow: /auth/
+Disallow: /s/
+Disallow: /pay/
+Disallow: /testimonial/
+Disallow: /fields-of-sorrow/donate/
+Disallow: /fields-of-sorrow/thanks/
