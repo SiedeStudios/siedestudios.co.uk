@@ -2,7 +2,6 @@
 
 namespace App\Http\Middleware;
 
-use App\Support\Settings;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -10,8 +9,6 @@ use Symfony\Component\HttpFoundation\Response;
 
 class EnsureUserIsAdmin
 {
-    public function __construct(private readonly Settings $settings) {}
-
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();
@@ -22,7 +19,7 @@ class EnsureUserIsAdmin
         }
 
         // Re-check the allowlist on every request so removing an ID revokes access immediately.
-        if (! $user?->is_admin || ! in_array($user->discord_id, $this->settings->adminDiscordIds(), true)) {
+        if (! $user?->isAdmin()) {
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();

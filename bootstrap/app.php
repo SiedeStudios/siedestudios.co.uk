@@ -33,7 +33,14 @@ return Application::configure(basePath: dirname(__DIR__))
         // PayPal posts IPN messages server-to-server, so they can never carry a CSRF token.
         $middleware->preventRequestForgery(except: ['paypal/ipn']);
 
-        $middleware->trustProxies(at: '*');
+        // Proxies are listed in config/trustedproxy.php. Never trust '*': it lets visitors spoof their IP.
+
+        // Requests for any other hostname are refused, so a forged Host header can't end up in links the site generates.
+        $middleware->trustHosts(at: function () {
+            $host = preg_replace('/^www\./', '', (string) parse_url((string) config('app.url'), PHP_URL_HOST));
+
+            return $host === '' ? [] : ['^(.+\.)?'.preg_quote($host).'$'];
+        }, subdomains: false);
 
         // Set and read by the browser only (cookie banner choice).
         $middleware->encryptCookies(except: ['cookie_consent']);

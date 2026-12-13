@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\ProjectController;
 use App\Http\Controllers\Admin\ProjectImageController;
 use App\Http\Controllers\Admin\ServiceController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\ShareChunkController;
 use App\Http\Controllers\Admin\ShareController;
 use App\Http\Controllers\Admin\StoreProductController;
 use App\Http\Controllers\Admin\TestimonialController;
@@ -80,6 +81,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('monitors/{monitor}/check', [MonitorController::class, 'check'])->name('monitors.check');
     Route::delete('monitors/{monitor}', [MonitorController::class, 'destroy'])->name('monitors.destroy');
 
+    Route::post('shares/chunks', ShareChunkController::class)->name('shares.chunks');
     Route::resource('shares', ShareController::class)->except('show');
 
     Route::resource('messages', MessageController::class)->only(['index', 'show', 'destroy']);

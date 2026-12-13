@@ -145,9 +145,25 @@ Fonts on the page are self-hosted: League Gothic, Old Standard TT and Stardos St
 3. They choose a star rating, write their testimonial and submit. The link only works once.
 4. Approve or reject it from the dashboard or the Testimonials page. Approved testimonials appear on the home page and on the attached project's page.
 
-## Shares (hidden pastebin)
+## Shares (private links)
 
-**Admin → Shares → New share.** Paste code or text, pick the syntax, and optionally set a password, an expiry or **burn after reading**. Links look like `/s/ab12cd34` and are unlisted and `noindex`. Viewers get syntax highlighting, copy, download and a raw view at `/s/{id}/raw`.
+**Admin → Shares.** Every share gets its own unlisted, `noindex` link like `/s/k3x9ab12cd34`.
+
+- **Text or code** (**New share**): paste it, pick the syntax, and optionally set a password, an expiry or **burn after reading**. Viewers get syntax highlighting, copy, download and a raw view at `/s/{id}/raw`.
+- **Files and photos** (**Upload files**): drop in zips, documents, photos or anything else, several at once if you like. Each file becomes its own share. Photos (JPEG, PNG, GIF, WebP, AVIF) open in a viewer; everything else is a download page. You can set a password, an expiry and a **download limit**, after which the link stops working until you raise the limit.
+
+How file shares behave:
+
+- Files upload in pieces, so they are not held back by PHP's `upload_max_filesize`. The cap per file is `SHARE_MAX_FILE_MB` in `.env` (2048 MB by default).
+- Files are kept on the private disk (`storage/app/private/shares`) under random names and are only ever sent through the share link. Anything that is not a photo is always sent as a download, so an uploaded HTML or SVG file can never run on the site.
+- Each fetch of the file uses one download. Opening a photo's page counts as one, because the page shows the photo. Your own downloads while signed in as an admin are not counted, and resuming an interrupted download is not counted twice.
+- Expired shares are deleted, with their files, a day after they expire. Shares that have hit their download limit are kept until you delete them, so check **Shares** now and then: the page shows how much space the files are using.
+
+## Security notes
+
+- **Visitor IP addresses.** Rate limits are per IP address. Only Cloudflare's published ranges are trusted to say who the visitor is, which is right whether the DNS records are proxied or not. If you ever put a different proxy in front of the site, set `TRUSTED_PROXIES` in `.env`, or every visitor will share that proxy's rate limit.
+- **Host names.** In production the site only answers for the domain in `APP_URL` and its subdomains (so `www` works). Requests for any other host name get a 400. If you move domain, update `APP_URL` and run `deploy/update.sh`.
+- **Admins.** Removing a Discord ID from the allowlist takes effect on that person's next request, everywhere on the site.
 
 ## Notifications
 
@@ -177,7 +193,7 @@ composer run dev                          # or: php artisan serve & npm run dev
 php artisan test
 ```
 
-The feature tests cover the IPN rules (verification, amount, currency, receiver, duplicates, refunds, outages), the Fields of Sorrow donation flow and playtest sign-up, Discord sign-in and the allowlist, public pages and forms, invoices, shares, testimonials and settings uploads.
+The feature tests cover the IPN rules (verification, amount, currency, receiver, duplicates, refunds, outages), the Fields of Sorrow donation flow and playtest sign-up, Discord sign-in and the allowlist, public pages and forms, invoices, shares (text, files, photos and download limits), testimonials and settings uploads, plus regression tests for the security review (spoofed IP addresses and host names, rate limits, removed admins, forged payment messages).
 
 ### Project layout
 

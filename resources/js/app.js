@@ -12,7 +12,7 @@ import { magnetic } from '@/lib/magnetic';
 import { spotlight } from '@/lib/spotlight';
 
 const pages = import.meta.glob('./pages/**/*.vue');
-const BARE = ['Admin/Login', 'Portal/Login', 'Portal/Invite', 'Share/Show', 'Share/Locked', 'Testimonial/Submit'];
+const BARE = ['Admin/Login', 'Portal/Login', 'Portal/Invite', 'Share/Show', 'Share/File', 'Share/Locked', 'Testimonial/Submit'];
 
 createInertiaApp({
     title: (title, page) => {

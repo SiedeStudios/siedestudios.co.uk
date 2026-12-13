@@ -33,6 +33,15 @@ class AppServiceProvider extends ServiceProvider
             Limit::perDay(20)->by($request->ip()),
         ]);
 
+        // Generous for people, far too slow for guessing share links.
+        RateLimiter::for('shares', fn (Request $request) => Limit::perMinute(90)->by($request->ip()));
+
+        // Invoice pages show client details, so their references must not be guessable at speed.
+        RateLimiter::for('invoices', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));
+
+        // Every IPN costs a call to PayPal to verify it. PayPal retries anything that is turned away.
+        RateLimiter::for('ipn', fn (Request $request) => Limit::perMinute(120)->by($request->ip()));
+
         RateLimiter::for('public-forms', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
     }
 }

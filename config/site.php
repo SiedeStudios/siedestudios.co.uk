@@ -18,6 +18,12 @@ return [
 
     'currencies' => ['GBP', 'USD', 'EUR', 'CAD', 'AUD'],
 
+    // File and photo shares. Files upload in pieces, so the limit is not tied to PHP's upload size.
+    'shares' => [
+        'max_file_mb' => (int) env('SHARE_MAX_FILE_MB', 2048),
+        'chunk_kb' => 8192,
+    ],
+
     'legal_entities' => ['Sole trader', 'Limited company', 'Partnership', 'LLP'],
 
     'jurisdictions' => ['England and Wales', 'Scotland', 'Northern Ireland'],

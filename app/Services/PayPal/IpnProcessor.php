@@ -238,6 +238,11 @@ class IpnProcessor
                 'paid_at' => now(),
             ];
 
+            // Editing the PayPal form to pay less than was pledged doesn't buy a name on the supporters wall.
+            if ($pending && Money::toMinor($gross) < Money::toMinor($pending->amount)) {
+                $paid['display_name'] = null;
+            }
+
             if ($pending) {
                 $pending->update($paid);
             } else {

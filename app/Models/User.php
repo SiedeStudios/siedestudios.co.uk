@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Settings;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -20,6 +21,15 @@ class User extends Authenticatable
             'is_admin' => 'boolean',
             'last_login_at' => 'datetime',
         ];
+    }
+
+    /**
+     * An admin whose Discord ID is still on the allowlist. The is_admin flag
+     * alone goes stale when someone is removed, so always check with this.
+     */
+    public function isAdmin(): bool
+    {
+        return $this->is_admin && in_array($this->discord_id, app(Settings::class)->adminDiscordIds(), true);
     }
 
     public function client(): BelongsTo

@@ -33,7 +33,7 @@ class ProjectController extends Controller
 
     public function show(Request $request, Project $project): Response
     {
-        abort_if($project->status !== ProjectStatus::Published && ! $request->user()?->is_admin, 404);
+        abort_if($project->status !== ProjectStatus::Published && ! $request->user()?->isAdmin(), 404);
 
         $project->load(['category:id,name,slug', 'images', 'approvedTestimonials']);
 

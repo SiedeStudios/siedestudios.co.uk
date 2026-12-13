@@ -33,7 +33,7 @@ class PaymentController extends Controller
 
     public function show(Request $request, Invoice $invoice, Settings $settings): Response
     {
-        abort_unless($invoice->status->isPublic() || $request->user()?->is_admin, 404);
+        abort_unless($invoice->status->isPublic() || $request->user()?->isAdmin(), 404);
 
         $invoice->load('items');
         $paypalEmail = $settings->get('paypal_email');

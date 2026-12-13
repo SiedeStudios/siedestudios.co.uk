@@ -38,8 +38,8 @@ Route::post('/contact', [ContactController::class, 'store'])->middleware('thrott
 // Invoices & PayPal
 Route::get('/pay', [PaymentController::class, 'lookup'])->name('pay.lookup');
 Route::post('/pay', [PaymentController::class, 'find'])->middleware('throttle:public-forms')->name('pay.find');
-Route::get('/pay/{invoice:reference}', [PaymentController::class, 'show'])->name('pay.show');
-Route::post('/paypal/ipn', PayPalIpnController::class)->name('paypal.ipn');
+Route::get('/pay/{invoice:reference}', [PaymentController::class, 'show'])->middleware('throttle:invoices')->name('pay.show');
+Route::post('/paypal/ipn', PayPalIpnController::class)->middleware('throttle:ipn')->name('paypal.ipn');
 
 // Fields of Sorrow: the game page, its production fund (paid through the same PayPal IPN endpoint) and playtest sign-ups
 Route::get('/fields-of-sorrow', FieldsOfSorrowController::class)->name('fields-of-sorrow');
@@ -53,9 +53,12 @@ Route::get('/fields-of-sorrow/playtest-terms', [PlaytestSignupController::class,
 Route::get('/testimonial/{token}', [TestimonialSubmissionController::class, 'show'])->name('testimonial.show');
 Route::post('/testimonial/{token}', [TestimonialSubmissionController::class, 'store'])->middleware('throttle:public-forms')->name('testimonial.store');
 
-// Hidden pastebin
-Route::get('/s/{share:slug}', [ShareController::class, 'show'])->name('share.show');
-Route::get('/s/{share:slug}/raw', [ShareController::class, 'raw'])->name('share.raw');
+// Private shares: text snippets, files and photos
+Route::middleware('throttle:shares')->group(function () {
+    Route::get('/s/{share:slug}', [ShareController::class, 'show'])->name('share.show');
+    Route::get('/s/{share:slug}/raw', [ShareController::class, 'raw'])->name('share.raw');
+    Route::get('/s/{share:slug}/file', [ShareController::class, 'file'])->name('share.file');
+});
 Route::post('/s/{share:slug}/unlock', [ShareController::class, 'unlock'])->middleware('throttle:public-forms')->name('share.unlock');
 
 // Discord-only authentication
