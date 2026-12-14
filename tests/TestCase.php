@@ -13,7 +13,8 @@ abstract class TestCase extends BaseTestCase
         parent::setUp();
 
         $this->withoutVite();
-        config(['site.admin_discord_ids' => ['111111111111111111']]);
+        // The disk-space guard is switched off so tests don't depend on the machine they run on.
+        config(['site.admin_discord_ids' => ['111111111111111111'], 'site.shares.min_free_mb' => 0]);
     }
 
     protected function admin(): User

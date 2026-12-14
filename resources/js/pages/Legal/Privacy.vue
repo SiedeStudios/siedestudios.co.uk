@@ -150,6 +150,7 @@ const sections = [
         <ul>
             <li>The whole site is served over HTTPS, so data is encrypted in transit.</li>
             <li>Files shared through the client portal are stored privately and only ever downloaded by you or us.</li>
+            <li>Files you send us through a private upload link are stored privately and only ever downloaded by us.</li>
             <li>Only allow-listed accounts can reach the admin area, and API keys are stored encrypted.</li>
             <li>We keep the server and software up to date, and delete data once the periods above have passed.</li>
         </ul>

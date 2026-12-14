@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Share;
+use App\Support\PrivateFile;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -101,20 +102,7 @@ class ShareController extends Controller
             $this->countDownload($request, $share);
         }
 
-        set_time_limit(0);
-
-        $headers = [
-            'X-Content-Type-Options' => 'nosniff',
-            'X-Robots-Tag' => 'noindex, nofollow',
-            'Cache-Control' => 'private, no-store',
-            'Content-Security-Policy' => "default-src 'none'; sandbox",
-        ];
-
-        if ($share->isPhoto() && ! $request->boolean('download')) {
-            return response()->file($path, [...$headers, 'Content-Type' => $share->file_mime]);
-        }
-
-        return response()->download($path, $share->file_name, [...$headers, 'Content-Type' => 'application/octet-stream']);
+        return PrivateFile::response($path, $share->file_name, $share->isPhoto() && ! $request->boolean('download') ? $share->file_mime : null);
     }
 
     public function unlock(Request $request, Share $share): RedirectResponse

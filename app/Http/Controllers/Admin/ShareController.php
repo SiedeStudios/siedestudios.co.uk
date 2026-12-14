@@ -29,6 +29,8 @@ class ShareController extends Controller
                 'downloads' => $s->downloads,
                 'max_downloads' => $s->max_downloads,
                 'exhausted' => $s->isExhausted(),
+                'keep' => $s->keep,
+                'deletes_at' => $s->deletesAt()?->toIso8601String(),
                 'protected' => $s->isProtected(),
                 'burn_after_read' => $s->burn_after_read,
                 'expired' => $s->isExpired(),
@@ -52,6 +54,7 @@ class ShareController extends Controller
         $share->user_id = $request->user()->id;
         $share->password = $request->validated('password') ?: null;
         $share->expires_at = $this->expiry($request->validated('expiry'));
+        $share->keep = $request->boolean('keep');
 
         if ($request->isFileShare()) {
             $userId = $request->user()->id;
@@ -62,7 +65,7 @@ class ShareController extends Controller
             }
 
             $share->max_downloads = $request->validated('max_downloads');
-            $share->attachFile($uploads->relativePath($userId, $uploadId), $request->validated('file_name'));
+            $share->attachFile($uploads->store($userId, $uploadId, 'shares'), $request->validated('file_name'));
         } else {
             $share->fill($request->safe()->only(['content', 'language', 'burn_after_read']));
         }
@@ -84,7 +87,7 @@ class ShareController extends Controller
 
     public function update(ShareRequest $request, Share $share): RedirectResponse
     {
-        $share->fill($request->safe()->only($share->isFile() ? ['title', 'max_downloads'] : ['title', 'content', 'language', 'burn_after_read']));
+        $share->fill($request->safe()->only($share->isFile() ? ['title', 'keep', 'max_downloads'] : ['title', 'keep', 'content', 'language', 'burn_after_read']));
 
         if ($request->boolean('remove_password')) {
             $share->password = null;
@@ -112,7 +115,8 @@ class ShareController extends Controller
     {
         return Inertia::render('Admin/Shares/Form', [
             'share' => $share ? [
-                ...$share->only(['id', 'slug', 'title', 'content', 'language', 'burn_after_read', 'views', 'downloads', 'max_downloads']),
+                ...$share->only(['id', 'slug', 'title', 'content', 'language', 'burn_after_read', 'keep', 'views', 'downloads', 'max_downloads']),
+                'deletes_at' => $share->deletesAt()?->toIso8601String(),
                 'type' => $share->type->value,
                 'file' => $share->isFile() ? [
                     'name' => $share->file_name,
@@ -129,6 +133,7 @@ class ShareController extends Controller
             ] : null,
             'languages' => Share::LANGUAGES,
             'expiries' => ShareRequest::EXPIRY,
+            'delete_used_after_days' => Share::deleteUsedAfterDays(),
             'upload' => [
                 'chunk_url' => route('admin.shares.chunks'),
                 'chunk_bytes' => ChunkedUpload::chunkBytes(),

@@ -33,7 +33,8 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Private files are only ever sent by the controllers that check who is asking.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

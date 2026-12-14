@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\DiscordAuthController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DonationController;
 use App\Http\Controllers\FieldsOfSorrowController;
+use App\Http\Controllers\FileRequestController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LegalController;
 use App\Http\Controllers\PaymentController;
@@ -60,6 +61,14 @@ Route::middleware('throttle:shares')->group(function () {
     Route::get('/s/{share:slug}/file', [ShareController::class, 'file'])->name('share.file');
 });
 Route::post('/s/{share:slug}/unlock', [ShareController::class, 'unlock'])->middleware('throttle:public-forms')->name('share.unlock');
+
+// File requests: a private link for sending files to the studio
+Route::prefix('/r/{fileRequest:slug}')->name('file-request.')->group(function () {
+    Route::get('/', [FileRequestController::class, 'show'])->middleware('throttle:shares')->name('show');
+    Route::post('/unlock', [FileRequestController::class, 'unlock'])->middleware('throttle:public-forms')->name('unlock');
+    Route::post('/chunks', [FileRequestController::class, 'chunk'])->middleware('throttle:upload-chunks')->name('chunks');
+    Route::post('/files', [FileRequestController::class, 'store'])->middleware('throttle:upload-files')->name('store');
+});
 
 // Discord-only authentication
 Route::middleware('guest')->group(function () {
