@@ -172,6 +172,10 @@ How file shares behave:
 
 Received files come from whoever has the link, so treat them like email attachments from a stranger. They are stored on the private disk under random names and are only ever sent to a signed-in admin, as downloads. Uploads from anyone stop when the server has less than `SHARE_MIN_FREE_MB` (1024 MB) of disk space free.
 
+## Deploy by voice (Alexa)
+
+Say **"Alexa, update portfolio"** and the server runs `deploy/update.sh`. Install it on the server with `sudo bash deploy/alexa.sh`, then follow [`deploy/alexa/README.md`](deploy/alexa/README.md) to create the private skill on Amazon and the two Alexa routines. Remove it with `sudo bash deploy/alexa.sh --uninstall`.
+
 ## Security notes
 
 - **Visitor IP addresses.** Rate limits are per IP address. Only Cloudflare's published ranges are trusted to say who the visitor is, which is right whether the DNS records are proxied or not. If you ever put a different proxy in front of the site, set `TRUSTED_PROXIES` in `.env`, or every visitor will share that proxy's rate limit.

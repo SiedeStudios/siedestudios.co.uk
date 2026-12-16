@@ -1,0 +1,51 @@
+{
+    "interactionModel": {
+        "languageModel": {
+            "invocationName": "site manager",
+            "intents": [
+                {
+                    "name": "UpdateIntent",
+                    "slots": [],
+                    "samples": [
+                        "update",
+                        "update portfolio",
+                        "update the portfolio",
+                        "update my portfolio",
+                        "update website",
+                        "update the website",
+                        "update my website",
+                        "update the site",
+                        "deploy",
+                        "deploy the portfolio",
+                        "deploy the website",
+                        "deploy the site",
+                        "publish the website",
+                        "push the update",
+                        "go live"
+                    ]
+                },
+                {
+                    "name": "StatusIntent",
+                    "slots": [],
+                    "samples": [
+                        "status",
+                        "the status",
+                        "what is the status",
+                        "how did it go",
+                        "did it work",
+                        "is it done",
+                        "is the update finished",
+                        "how did the last update go",
+                        "check the last update"
+                    ]
+                },
+                { "name": "AMAZON.HelpIntent", "samples": [] },
+                { "name": "AMAZON.CancelIntent", "samples": [] },
+                { "name": "AMAZON.StopIntent", "samples": [] },
+                { "name": "AMAZON.NavigateHomeIntent", "samples": [] },
+                { "name": "AMAZON.FallbackIntent", "samples": [] }
+            ],
+            "types": []
+        }
+    }
+}
