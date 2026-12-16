@@ -7,6 +7,8 @@ use App\Models\ClientFile;
 use App\Models\ClientProject;
 use App\Models\ClientUpdate;
 use App\Models\Donation;
+use App\Models\FileRequest;
+use App\Models\FileRequestUpload;
 use App\Models\Invoice;
 use App\Models\Message;
 use App\Models\Monitor;
@@ -107,6 +109,18 @@ class DiscordNotifier
             ['name' => 'Size', 'value' => Number::fileSize($file->size), 'inline' => true],
             ['name' => 'Project', 'value' => $file->project?->title ?? '—', 'inline' => true],
         ], $file->client_project_id ? route('admin.client-projects.show', $file->client_project_id) : route('admin.clients.show', $client));
+    }
+
+    public function fileReceived(FileRequest $request, FileRequestUpload $upload): void
+    {
+        if (! $this->settings->bool('notify_file_requests')) {
+            return;
+        }
+
+        $this->send('Files received: '.Str::limit($request->title, 80), ($upload->uploader_name ?: 'Someone').' sent '.$upload->name, [
+            ['name' => 'Size', 'value' => Number::fileSize($upload->size), 'inline' => true],
+            ['name' => 'Received so far', 'value' => $request->uploads()->count().' of '.$request->max_files, 'inline' => true],
+        ], route('admin.file-requests.edit', $request));
     }
 
     public function monitorDown(Monitor $monitor): void

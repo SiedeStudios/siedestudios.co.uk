@@ -30,6 +30,7 @@ class ShareRequest extends FormRequest
             'title' => ['nullable', 'string', 'max:120'],
             'password' => ['nullable', 'string', 'min:4', 'max:100'],
             'remove_password' => ['boolean'],
+            'keep' => ['boolean'],
             'expiry' => ['nullable', Rule::in(array_keys(self::EXPIRY))],
         ];
 

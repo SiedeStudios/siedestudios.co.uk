@@ -18,6 +18,10 @@ class ShareChunkController extends Controller
             'chunk' => ['required', 'file', 'max:'.(int) ceil(ChunkedUpload::chunkBytes() / 1024)],
         ]);
 
+        if (ChunkedUpload::diskIsNearlyFull()) {
+            return response()->json(['message' => 'The server is almost out of disk space. Delete some old shares first.'], 507);
+        }
+
         $userId = $request->user()->id;
         $offset = (int) $data['offset'];
 

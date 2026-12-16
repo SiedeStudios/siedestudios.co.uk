@@ -42,6 +42,10 @@ class AppServiceProvider extends ServiceProvider
         // Every IPN costs a call to PayPal to verify it. PayPal retries anything that is turned away.
         RateLimiter::for('ipn', fn (Request $request) => Limit::perMinute(120)->by($request->ip()));
 
+        // File requests take uploads from the public: plenty for one person sending large files, not enough to hammer the disk.
+        RateLimiter::for('upload-chunks', fn (Request $request) => Limit::perMinute(600)->by($request->ip()));
+        RateLimiter::for('upload-files', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));
+
         RateLimiter::for('public-forms', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
     }
 }

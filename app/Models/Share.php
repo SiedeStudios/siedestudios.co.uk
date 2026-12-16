@@ -3,20 +3,21 @@
 namespace App\Models;
 
 use App\Enums\ShareType;
+use App\Support\ChunkedUpload;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Prunable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Facades\File;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /** A private link to a text snippet, a file or a photo. Files live on the private disk. */
 #[Fillable([
     'user_id', 'slug', 'type', 'title', 'content', 'language', 'file_path', 'file_name', 'file_mime', 'file_size',
-    'password', 'burn_after_read', 'views', 'downloads', 'max_downloads', 'expires_at',
+    'password', 'burn_after_read', 'keep', 'views', 'downloads', 'max_downloads', 'exhausted_at', 'expires_at',
 ])]
 #[Hidden(['password', 'file_path'])]
 class Share extends Model
@@ -30,9 +31,6 @@ class Share extends Model
         'sql', 'bash', 'python', 'yaml', 'ini', 'markdown', 'csharp', 'cpp', 'xml', 'diff',
     ];
 
-    /** The only types shown in the browser. Everything else, SVG included, is sent as a download. */
-    public const PHOTO_MIMES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/avif'];
-
     protected $attributes = ['type' => 'text'];
 
     protected static function booted(): void
@@ -44,6 +42,13 @@ class Share extends Model
                 } while (static::where('slug', $slug)->exists());
 
                 $share->slug = $slug;
+            }
+        });
+
+        // Remember when the download limit was reached, so the clean-up knows how long ago that was.
+        static::saving(function (Share $share) {
+            if ($share->isDirty(['downloads', 'max_downloads']) || ! $share->exists) {
+                $share->exhausted_at = $share->isExhausted() ? ($share->exhausted_at ?? now()) : null;
             }
         });
 
@@ -60,10 +65,12 @@ class Share extends Model
             'type' => ShareType::class,
             'password' => 'hashed',
             'burn_after_read' => 'boolean',
+            'keep' => 'boolean',
             'views' => 'integer',
             'file_size' => 'integer',
             'downloads' => 'integer',
             'max_downloads' => 'integer',
+            'exhausted_at' => 'datetime',
             'expires_at' => 'datetime',
         ];
     }
@@ -79,45 +86,50 @@ class Share extends Model
     }
 
     /**
-     * Expired shares are removed by the scheduled model:prune command, one
-     * model at a time so each stored file is deleted with its row.
+     * The scheduled model:prune command deletes shares a day after they
+     * expire, and a while after they use up their download limit, unless
+     * they are marked to keep. One model at a time, so each stored file is
+     * deleted with its row.
      */
     public function prunable(): Builder
     {
-        return static::query()->whereNotNull('expires_at')->where('expires_at', '<', now()->subDay());
+        return static::query()->where('keep', false)->where(fn (Builder $query) => $query
+            ->where(fn (Builder $expired) => $expired->whereNotNull('expires_at')->where('expires_at', '<', now()->subDay()))
+            ->orWhere(fn (Builder $used) => $used->whereNotNull('exhausted_at')->where('exhausted_at', '<', now()->subDays(self::deleteUsedAfterDays()))));
+    }
+
+    public static function deleteUsedAfterDays(): int
+    {
+        return max(1, (int) config('site.shares.delete_used_after_days'));
+    }
+
+    /** When the clean-up will delete this share, or null if it never will. */
+    public function deletesAt(): ?Carbon
+    {
+        if ($this->keep) {
+            return null;
+        }
+
+        $dates = array_filter([$this->expires_at?->copy()->addDay(), $this->exhausted_at?->copy()->addDays(self::deleteUsedAfterDays())]);
+
+        return $dates ? min($dates) : null;
     }
 
     /**
-     * Take ownership of a finished upload on the private disk. The stored
-     * name is random; the type comes from the file's contents, not its name.
+     * Take ownership of a file that ChunkedUpload::store() has put on the private disk.
+     *
+     * @param  array{path: string, mime: string, size: int, photo: bool}  $stored
      */
-    public function attachFile(string $uploadedPath, string $name): static
+    public function attachFile(array $stored, string $name): static
     {
-        $disk = Storage::disk(self::DISK);
-        $path = 'shares/'.Str::random(40);
-        $disk->move($uploadedPath, $path);
-
-        $absolute = $disk->path($path);
-        $mime = File::mimeType($absolute) ?: 'application/octet-stream';
-        $isPhoto = in_array($mime, self::PHOTO_MIMES, true) && @getimagesize($absolute) !== false;
-
         return $this->fill([
-            'type' => $isPhoto ? ShareType::Image : ShareType::File,
+            'type' => $stored['photo'] ? ShareType::Image : ShareType::File,
             'content' => null,
-            'file_path' => $path,
-            'file_name' => self::safeFileName($name),
-            'file_mime' => Str::limit($mime, 120, ''),
-            'file_size' => $disk->size($path),
+            'file_path' => $stored['path'],
+            'file_name' => ChunkedUpload::safeFileName($name),
+            'file_mime' => $stored['mime'],
+            'file_size' => $stored['size'],
         ]);
-    }
-
-    /** A name that is safe in a Content-Disposition header and on the visitor's disk. */
-    public static function safeFileName(string $name): string
-    {
-        $name = preg_replace('/[\x00-\x1F\x7F\/\\\\]+/u', '', Str::afterLast(str_replace('\\', '/', $name), '/')) ?? '';
-        $name = trim(mb_substr($name, 0, 200), " .\t");
-
-        return $name !== '' ? $name : 'download';
     }
 
     /**
@@ -133,6 +145,10 @@ class Share extends Model
         if ($claimed) {
             $this->downloads++;
             $this->syncOriginalAttribute('downloads');
+
+            if ($this->max_downloads !== null) {
+                static::whereKey($this->getKey())->whereNull('exhausted_at')->whereColumn('downloads', '>=', 'max_downloads')->update(['exhausted_at' => now()]);
+            }
         }
 
         return (bool) $claimed;

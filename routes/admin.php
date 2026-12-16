@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\ClientController;
 use App\Http\Controllers\Admin\ClientProjectController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DonationController;
+use App\Http\Controllers\Admin\FileRequestController;
 use App\Http\Controllers\Admin\InvoiceController;
 use App\Http\Controllers\Admin\MessageController;
 use App\Http\Controllers\Admin\MonitorController;
@@ -80,6 +81,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::patch('monitors/{monitor}', [MonitorController::class, 'update'])->name('monitors.update');
     Route::post('monitors/{monitor}/check', [MonitorController::class, 'check'])->name('monitors.check');
     Route::delete('monitors/{monitor}', [MonitorController::class, 'destroy'])->name('monitors.destroy');
+
+    Route::resource('file-requests', FileRequestController::class)->except('show')->parameters(['file-requests' => 'fileRequest']);
+    Route::get('file-requests/{fileRequest}/files/{upload}', [FileRequestController::class, 'download'])->scopeBindings()->name('file-requests.files.download');
+    Route::delete('file-requests/{fileRequest}/files/{upload}', [FileRequestController::class, 'destroyUpload'])->scopeBindings()->name('file-requests.files.destroy');
 
     Route::post('shares/chunks', ShareChunkController::class)->name('shares.chunks');
     Route::resource('shares', ShareController::class)->except('show');

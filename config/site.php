@@ -22,6 +22,12 @@ return [
     'shares' => [
         'max_file_mb' => (int) env('SHARE_MAX_FILE_MB', 2048),
         'chunk_kb' => 8192,
+        // Shares that have used up their download limit are deleted this many days later, unless marked to keep.
+        'delete_used_after_days' => (int) env('SHARE_DELETE_USED_AFTER_DAYS', 7),
+        // Uploads are refused when the disk has less than this free.
+        'min_free_mb' => (int) env('SHARE_MIN_FREE_MB', 1024),
+        // The most space one file request can be allowed to take up.
+        'request_max_total_mb' => 20480,
     ],
 
     'legal_entities' => ['Sole trader', 'Limited company', 'Partnership', 'LLP'],
@@ -138,6 +144,7 @@ return [
                 'notify_monitors' => ['type' => 'toggle', 'label' => 'Status page: sites going down or recovering', 'default' => '1', 'rules' => ['boolean']],
                 'notify_portal' => ['type' => 'toggle', 'label' => 'Client portal: uploads and sign-ups', 'default' => '1', 'rules' => ['boolean']],
                 'notify_playtest' => ['type' => 'toggle', 'label' => 'Fields of Sorrow playtest sign-ups', 'default' => '1', 'rules' => ['boolean']],
+                'notify_file_requests' => ['type' => 'toggle', 'label' => 'File requests: files received', 'default' => '1', 'rules' => ['boolean']],
             ],
         ],
 

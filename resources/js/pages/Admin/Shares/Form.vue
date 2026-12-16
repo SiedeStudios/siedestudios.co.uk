@@ -1,16 +1,18 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { Head, router, useForm } from '@inertiajs/vue3';
-import { Save, Loader2, Trash2, Lock, UploadCloud, FileText, FileArchive, Image as ImageIcon, X, Check, AlertTriangle } from 'lucide-vue-next';
+import { Save, Loader2, Trash2, Lock, UploadCloud, FileText, FileArchive, Image as ImageIcon, AlertTriangle } from 'lucide-vue-next';
 import PageHeader from '@/components/admin/PageHeader.vue';
 import Field from '@/components/admin/Field.vue';
 import Toggle from '@/components/admin/Toggle.vue';
 import CopyField from '@/components/admin/CopyField.vue';
 import { confirmVisit } from '@/composables/useConfirm';
 import { ago, bytes } from '@/lib/format';
-import { postJson, uploadInChunks } from '@/lib/upload';
+import UploadQueue from '@/components/UploadQueue.vue';
+import { useUploadQueue } from '@/composables/useUploadQueue';
+import { postJson } from '@/lib/upload';
 
-const props = defineProps({ share: Object, languages: Array, expiries: Object, upload: Object });
+const props = defineProps({ share: Object, languages: Array, expiries: Object, upload: Object, delete_used_after_days: Number });
 const editing = computed(() => !!props.share);
 const mode = ref(props.share ? (props.share.type === 'text' ? 'text' : 'file') : new URLSearchParams(window.location.search).get('type') === 'file' ? 'file' : 'text');
 const isFile = computed(() => mode.value === 'file');
@@ -23,6 +25,7 @@ const form = useForm({
     password: '',
     remove_password: false,
     burn_after_read: props.share?.burn_after_read ?? false,
+    keep: props.share?.keep ?? false,
     max_downloads: props.share?.max_downloads ?? null,
     expiry: editing.value ? null : 'never',
 });
@@ -42,63 +45,29 @@ const tab = (e) => {
 };
 
 // Files waiting to go up. Each one becomes its own share with its own link.
-const queue = ref([]);
-const over = ref(false);
-const sending = ref(false);
-const picker = ref(null);
-let nextKey = 0;
-
-const add = (list) => {
-    for (const file of list ?? []) {
-        const error = file.size === 0 ? 'This file is empty.' : file.size > props.upload.max_bytes ? `Larger than the ${bytes(props.upload.max_bytes)} limit.` : null;
-        queue.value.push({ key: nextKey++, file, sent: 0, state: error ? 'error' : 'waiting', error, fatal: !!error });
-    }
-    if (picker.value) picker.value.value = '';
-};
-const remove = (item) => (queue.value = queue.value.filter((i) => i !== item));
-const pending = computed(() => queue.value.filter((i) => !i.fatal && i.state !== 'done'));
-const totalBytes = computed(() => queue.value.reduce((sum, i) => sum + i.file.size, 0));
-const looksLikePhoto = (file) => /^image\/(jpeg|png|gif|webp|avif)$/.test(file.type);
+const { queue, sending, pending, totalBytes, add, remove, send } = useUploadQueue({
+    upload: props.upload,
+    finalize: (item, uploadId) => postJson('/admin/shares', {
+        type: 'file',
+        upload_id: uploadId,
+        file_name: item.file.name,
+        file_size: item.file.size,
+        title: queue.value.length === 1 ? form.title : '',
+        password: form.password,
+        expiry: form.expiry,
+        keep: form.keep,
+        max_downloads: form.max_downloads || null,
+    }),
+});
 
 const sendFiles = async () => {
-    if (sending.value || !pending.value.length) return;
-    sending.value = true;
     form.clearErrors();
-    const created = [];
     const single = queue.value.length === 1;
+    const { created, error } = await send();
 
-    for (const item of pending.value) {
-        item.state = 'sending';
-        item.error = null;
-        try {
-            const uploadId = await uploadInChunks(item.file, {
-                url: props.upload.chunk_url,
-                chunkBytes: props.upload.chunk_bytes,
-                onProgress: (sent) => (item.sent = sent),
-            });
-            created.push(await postJson('/admin/shares', {
-                type: 'file',
-                upload_id: uploadId,
-                file_name: item.file.name,
-                file_size: item.file.size,
-                title: single ? form.title : '',
-                password: form.password,
-                expiry: form.expiry,
-                max_downloads: form.max_downloads || null,
-            }));
-            item.state = 'done';
-        } catch (error) {
-            item.state = 'error';
-            const errors = error.errors ?? {};
-            item.error = errors.file?.[0] ?? errors.file_name?.[0] ?? errors.upload_id?.[0] ?? error.message;
-            for (const field of ['title', 'password', 'expiry', 'max_downloads']) {
-                if (errors[field]) form.setError(field, errors[field][0]);
-            }
-            break;
-        }
+    for (const field of ['title', 'password', 'expiry', 'max_downloads']) {
+        if (error?.errors?.[field]) form.setError(field, error.errors[field][0]);
     }
-
-    sending.value = false;
     if (created.length && !pending.value.length) {
         router.visit(created.length === 1 && single ? created[0].edit_url : '/admin/shares');
     }
@@ -177,37 +146,7 @@ const summary = computed(() => {
 
         <!-- New files -->
         <section v-else class="card-solid flex flex-col gap-4 p-4">
-            <label
-                class="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed px-6 py-12 text-center text-sm transition-colors focus-within:border-accent"
-                :class="over ? 'border-accent bg-accent/5' : 'border-line-2 hover:border-white/25 hover:bg-white/[0.02]'"
-                @dragover.prevent="over = true"
-                @dragleave.prevent="over = false"
-                @drop.prevent="over = false; add($event.dataTransfer.files)"
-            >
-                <UploadCloud :size="26" class="text-muted" />
-                <span class="text-base"><span class="font-medium text-text">Choose files</span> <span class="text-muted">or drop them here</span></span>
-                <span class="text-xs text-faint">Any type, up to {{ bytes(upload.max_bytes) }} each. Photos get a viewer; everything else is a download.</span>
-                <input ref="picker" type="file" multiple class="sr-only" :disabled="sending" @change="add($event.target.files)" />
-            </label>
-
-            <ul v-if="queue.length" class="divide-y divide-line rounded-2xl bg-white/[0.02] shadow-[inset_0_0_0_1px_var(--line-2)]">
-                <li v-for="item in queue" :key="item.key" class="flex items-center gap-3 p-3">
-                    <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-white/5 text-muted"><component :is="looksLikePhoto(item.file) ? ImageIcon : FileArchive" :size="18" /></span>
-                    <div class="min-w-0 flex-1">
-                        <div class="flex items-baseline justify-between gap-3">
-                            <span class="truncate font-medium">{{ item.file.name }}</span>
-                            <span class="mono shrink-0">{{ item.state === 'sending' ? `${bytes(item.sent)} of ${bytes(item.file.size)}` : bytes(item.file.size) }}</span>
-                        </div>
-                        <div v-if="item.state === 'sending' || item.state === 'done'" class="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10" role="progressbar" :aria-label="`Uploading ${item.file.name}`" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="Math.round((item.sent / item.file.size) * 100)">
-                            <div class="h-full rounded-full transition-[width] duration-200" :style="{ width: `${(item.sent / item.file.size) * 100}%`, background: 'var(--gradient)' }"></div>
-                        </div>
-                        <p v-if="item.error" class="field-error mt-1" role="alert">{{ item.error }}</p>
-                    </div>
-                    <Check v-if="item.state === 'done'" :size="18" class="shrink-0 text-emerald-300" aria-label="Uploaded" />
-                    <Loader2 v-else-if="item.state === 'sending'" :size="18" class="shrink-0 animate-spin text-accent-hot" />
-                    <button v-else type="button" class="grid size-9 shrink-0 place-items-center rounded-lg text-muted hover:bg-white/5 hover:text-text" :aria-label="`Remove ${item.file.name}`" :disabled="sending" @click="remove(item)"><X :size="16" /></button>
-                </li>
-            </ul>
+            <UploadQueue :queue="queue" :sending="sending" :hint="`Any type, up to ${bytes(upload.max_bytes)} each. Photos get a viewer; everything else is a download.`" @add="add" @remove="remove" />
 
             <Field v-if="queue.length === 1" label="Title" for="file-title" :error="form.errors.title" help="Shown on the share page instead of the filename." optional>
                 <input id="file-title" v-model="form.title" class="field" maxlength="120" :disabled="sending" />
@@ -218,7 +157,7 @@ const summary = computed(() => {
             <Field v-if="!isFile" label="Syntax" for="language" :error="form.errors.language">
                 <select id="language" v-model="form.language" class="field"><option v-for="l in languages" :key="l" :value="l">{{ l }}</option></select>
             </Field>
-            <Field label="Expires" for="expiry" :error="form.errors.expiry" :help="editing && share.expires_at ? `Currently expires ${ago(share.expires_at)}` : isFile ? 'Expired files are deleted from the server a day later.' : null">
+            <Field label="Expires" for="expiry" :error="form.errors.expiry" :help="editing && share.expires_at ? `Currently expires ${ago(share.expires_at)}` : null">
                 <select id="expiry" v-model="form.expiry" class="field">
                     <option v-if="editing" :value="null">Keep current</option>
                     <option v-for="(v, k) in expiries" :key="k" :value="k">{{ expiryLabels[k] }}</option>
@@ -242,6 +181,13 @@ const summary = computed(() => {
             </Field>
             <Toggle v-if="editing && share.protected" v-model="form.remove_password" label="Remove password" />
             <Toggle v-if="!isFile" v-model="form.burn_after_read" label="Burn after reading" description="Deleted the first time someone opens it." />
+            <Toggle
+                v-if="!form.burn_after_read"
+                v-model="form.keep"
+                label="Do not auto-delete"
+                :description="form.keep ? 'Kept until you delete it yourself, even after the link stops working.' : isFile ? `Deleted a day after it expires, or ${delete_used_after_days} days after its download limit is reached.` : 'Deleted a day after it expires.'"
+            />
+            <p v-if="editing && share.deletes_at && !form.keep" class="flex items-center gap-2 text-sm text-amber-300"><AlertTriangle :size="15" class="shrink-0" /> Will be deleted {{ ago(share.deletes_at) }}.</p>
             <button type="submit" class="btn btn-primary w-full" :disabled="form.processing || sending || (isFile && !editing && !pending.length)">
                 <Loader2 v-if="form.processing || sending" :size="16" class="animate-spin" /><component :is="isFile && !editing ? UploadCloud : Save" v-else :size="16" />
                 <template v-if="editing">Save changes</template>

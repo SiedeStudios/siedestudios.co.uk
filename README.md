@@ -157,7 +157,24 @@ How file shares behave:
 - Files upload in pieces, so they are not held back by PHP's `upload_max_filesize`. The cap per file is `SHARE_MAX_FILE_MB` in `.env` (2048 MB by default).
 - Files are kept on the private disk (`storage/app/private/shares`) under random names and are only ever sent through the share link. Anything that is not a photo is always sent as a download, so an uploaded HTML or SVG file can never run on the site.
 - Each fetch of the file uses one download. Opening a photo's page counts as one, because the page shows the photo. Your own downloads while signed in as an admin are not counted, and resuming an interrupted download is not counted twice.
-- Expired shares are deleted, with their files, a day after they expire. Shares that have hit their download limit are kept until you delete them, so check **Shares** now and then: the page shows how much space the files are using.
+- **Auto-delete.** Shares are deleted, with their files, a day after they expire, and 7 days after they use up their download limit (`SHARE_DELETE_USED_AFTER_DAYS` in `.env`). The Shares page shows when each one will go.
+- **Do not auto-delete.** Turn this on for a share you want to keep. It stays until you delete it yourself, even after its link has stopped working.
+
+## File requests (upload links)
+
+**Admin → File requests → New request.** A file request is the reverse of a share: you get a private link like `/r/k3x9ab12cd34ef56`, send it to someone, and whatever they upload lands in the admin panel.
+
+- Say what you are asking for and add instructions; both are shown on the upload page.
+- Set how long the link accepts files, the most files it will take, and the most space they can use in total. You can also add a password, or close the request by hand.
+- The sender can add their name and a note. They never see what anyone else sent, and nothing can be downloaded through the link.
+- Received files are listed on the request's page, where you can download or delete them. They are kept until you delete them or the request.
+- A Discord alert is sent when files arrive, at most once every ten minutes per request (**Settings → Notifications**).
+
+Received files come from whoever has the link, so treat them like email attachments from a stranger. They are stored on the private disk under random names and are only ever sent to a signed-in admin, as downloads. Uploads from anyone stop when the server has less than `SHARE_MIN_FREE_MB` (1024 MB) of disk space free.
+
+## Deploy by voice (Alexa)
+
+Say **"Alexa, update portfolio"** and the server runs `deploy/update.sh`. Install it on the server with `sudo bash deploy/alexa.sh`, then follow [`deploy/alexa/README.md`](deploy/alexa/README.md) to create the private skill on Amazon and the two Alexa routines. Remove it with `sudo bash deploy/alexa.sh --uninstall`.
 
 ## Security notes
 
@@ -193,7 +210,7 @@ composer run dev                          # or: php artisan serve & npm run dev
 php artisan test
 ```
 
-The feature tests cover the IPN rules (verification, amount, currency, receiver, duplicates, refunds, outages), the Fields of Sorrow donation flow and playtest sign-up, Discord sign-in and the allowlist, public pages and forms, invoices, shares (text, files, photos and download limits), testimonials and settings uploads, plus regression tests for the security review (spoofed IP addresses and host names, rate limits, removed admins, forged payment messages).
+The feature tests cover the IPN rules (verification, amount, currency, receiver, duplicates, refunds, outages), the Fields of Sorrow donation flow and playtest sign-up, Discord sign-in and the allowlist, public pages and forms, invoices, shares (text, files, photos, download limits and auto-delete), file requests, testimonials and settings uploads, plus regression tests for the security review (spoofed IP addresses and host names, rate limits, removed admins, forged payment messages).
 
 ### Project layout
 

@@ -3,7 +3,7 @@ import { computed, ref } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import {
     LayoutDashboard, FolderKanban, Tags, Layers, MessageSquareQuote, Receipt, CreditCard,
-    FileCode2, Inbox, Settings, LogOut, ExternalLink, Menu, X, Users, ShoppingBag, Activity, HandCoins, Swords,
+    FileCode2, Inbox, Settings, LogOut, ExternalLink, Menu, X, Users, ShoppingBag, Activity, HandCoins, Swords, FolderDown,
 } from 'lucide-vue-next';
 import Logo from '@/components/Logo.vue';
 import FlashToast from '@/components/FlashToast.vue';
@@ -41,6 +41,7 @@ const groups = computed(() => [
         items: [
             { label: 'Status page', href: '/admin/monitors', icon: Activity, badge: counts.value.monitors_down },
             { label: 'Shares', href: '/admin/shares', icon: FileCode2 },
+            { label: 'File requests', href: '/admin/file-requests', icon: FolderDown },
             { label: 'Settings', href: '/admin/settings', icon: Settings },
         ],
     },

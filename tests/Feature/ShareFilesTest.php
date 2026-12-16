@@ -241,11 +241,11 @@ class ShareFilesTest extends TestCase
 
     public function test_uploaded_names_cannot_carry_paths_or_header_tricks(): void
     {
-        $this->assertSame('passwd', Share::safeFileName('../../etc/passwd'));
-        $this->assertSame('evil.exe', Share::safeFileName('C:\\Users\\me\\evil.exe'));
-        $this->assertSame('a.zipX-Evil: 1', Share::safeFileName("a.zip\r\nX-Evil: 1"));
-        $this->assertSame('download', Share::safeFileName('../..'));
-        $this->assertSame('download', Share::safeFileName(''));
+        $this->assertSame('passwd', ChunkedUpload::safeFileName('../../etc/passwd'));
+        $this->assertSame('evil.exe', ChunkedUpload::safeFileName('C:\\Users\\me\\evil.exe'));
+        $this->assertSame('a.zipX-Evil: 1', ChunkedUpload::safeFileName("a.zip\r\nX-Evil: 1"));
+        $this->assertSame('download', ChunkedUpload::safeFileName('../..'));
+        $this->assertSame('download', ChunkedUpload::safeFileName(''));
 
         $share = $this->share('x', "../../we\"ird\r\nSet-Cookie: a=b.zip");
         $this->assertStringNotContainsString('/', $share->file_name);
@@ -388,6 +388,109 @@ class ShareFilesTest extends TestCase
         $this->assertNull($share->fresh());
         $this->assertFalse(Storage::disk('local')->exists($share->file_path));
         $this->assertTrue(Storage::disk('local')->exists($keep->file_path));
+    }
+
+    public function test_shares_that_hit_their_limit_are_deleted_a_week_later(): void
+    {
+        $used = $this->share('used', 'used.zip', ['max_downloads' => 1]);
+        $unused = $this->share('unused', 'unused.zip', ['max_downloads' => 1]);
+        $unlimited = $this->share('unlimited', 'unlimited.zip');
+
+        $this->assertNull($used->exhausted_at);
+        $this->get("/s/{$used->slug}/file")->assertOk();
+        $this->get("/s/{$unlimited->slug}/file")->assertOk();
+        $this->assertNotNull($used->fresh()->exhausted_at);
+        $this->assertNull($unlimited->fresh()->exhausted_at);
+        $this->assertTrue($used->fresh()->deletesAt()->between(now()->addDays(6), now()->addDays(8)));
+
+        $this->travel(6)->days();
+        $this->artisan('model:prune', ['--model' => [Share::class]])->assertSuccessful();
+        $this->assertNotNull($used->fresh(), 'Still inside the grace period.');
+
+        $this->travel(2)->days();
+        $this->artisan('model:prune', ['--model' => [Share::class]])->assertSuccessful();
+
+        $this->assertNull($used->fresh());
+        $this->assertFalse(Storage::disk('local')->exists($used->file_path));
+        $this->assertNotNull($unused->fresh());
+        $this->assertNotNull($unlimited->fresh());
+        $this->assertTrue(Storage::disk('local')->exists($unused->file_path));
+    }
+
+    public function test_the_grace_period_can_be_changed(): void
+    {
+        config(['site.shares.delete_used_after_days' => 2]);
+        $used = $this->share('used', 'used.zip', ['max_downloads' => 1]);
+        $this->get("/s/{$used->slug}/file")->assertOk();
+
+        $this->travel(3)->days();
+        $this->artisan('model:prune', ['--model' => [Share::class]])->assertSuccessful();
+
+        $this->assertNull($used->fresh());
+    }
+
+    public function test_shares_marked_do_not_delete_are_never_auto_deleted(): void
+    {
+        $used = $this->share('used', 'used.zip', ['max_downloads' => 1, 'keep' => true]);
+        $expired = $this->share('expired', 'expired.zip', ['expiry' => '1h', 'keep' => true]);
+        $text = Share::create(['content' => 'notes', 'keep' => true, 'expires_at' => now()->addHour()]);
+        $this->assertTrue($used->keep);
+        $this->get("/s/{$used->slug}/file")->assertOk();
+
+        $this->travel(60)->days();
+        $this->artisan('model:prune', ['--model' => [Share::class]])->assertSuccessful();
+
+        foreach ([$used, $expired, $text] as $share) {
+            $this->assertNotNull($share->fresh());
+            $this->assertNull($share->fresh()->deletesAt());
+        }
+        $this->assertTrue(Storage::disk('local')->exists($used->file_path));
+        $this->assertTrue(Storage::disk('local')->exists($expired->file_path));
+
+        // Kept, but the links still do not work.
+        $this->get("/s/{$used->slug}/file")->assertStatus(410);
+        $this->get("/s/{$expired->slug}")->assertStatus(410);
+
+        // Taking the mark off lets the next clean-up remove them.
+        $this->actingAs($this->admin)->put("/admin/shares/{$used->slug}", ['max_downloads' => 1, 'keep' => false])->assertSessionHasNoErrors();
+        $this->artisan('model:prune', ['--model' => [Share::class]])->assertSuccessful();
+        $this->assertNull($used->fresh());
+        $this->assertNotNull($expired->fresh());
+    }
+
+    public function test_raising_the_limit_cancels_the_pending_deletion(): void
+    {
+        $share = $this->share('again', 'again.zip', ['max_downloads' => 1]);
+        $this->get("/s/{$share->slug}/file")->assertOk();
+        $this->travel(6)->days();
+
+        $this->actingAs($this->admin)->put("/admin/shares/{$share->slug}", ['max_downloads' => 5])->assertSessionHasNoErrors();
+        $this->assertNull($share->fresh()->exhausted_at);
+        $this->assertNull($share->fresh()->deletesAt());
+
+        $this->travel(30)->days();
+        $this->artisan('model:prune', ['--model' => [Share::class]])->assertSuccessful();
+        $this->assertNotNull($share->fresh());
+
+        // Lowering it back below what has been downloaded starts the clock again from now.
+        $this->put("/admin/shares/{$share->slug}", ['max_downloads' => 1])->assertSessionHasNoErrors();
+        $this->assertTrue($share->fresh()->exhausted_at->isToday());
+    }
+
+    public function test_the_admin_list_says_when_a_share_will_be_deleted(): void
+    {
+        $used = $this->share('used', 'used.zip', ['max_downloads' => 1]);
+        $kept = $this->share('kept', 'kept.zip', ['max_downloads' => 1, 'keep' => true]);
+        $this->get("/s/{$used->slug}/file")->assertOk();
+        $this->get("/s/{$kept->slug}/file")->assertOk();
+
+        $this->actingAs($this->admin)->get('/admin/shares')->assertInertia(fn ($page) => $page
+            ->where('shares.data.0.keep', true)
+            ->where('shares.data.0.deletes_at', null)
+            ->where('shares.data.1.keep', false)
+            ->where('shares.data.1.deletes_at', $used->fresh()->deletesAt()->toIso8601String()));
+
+        $this->get("/admin/shares/{$used->slug}/edit")->assertInertia(fn ($page) => $page->where('share.keep', false)->where('delete_used_after_days', 7)->has('share.deletes_at'));
     }
 
     public function test_deleting_a_share_deletes_its_file(): void
